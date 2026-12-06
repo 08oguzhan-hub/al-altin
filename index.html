@@ -246,7 +246,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   const CUM = [{ id: 'cq', n: 'Çeyrek', s: 'q', w: 1.754, r: 11 }, { id: 'ch', n: 'Yarım', s: 'h', w: 3.508, r: 14 }, { id: 'cf', n: 'Tam', s: 'f', w: 7.016, r: 17 }];
   const RES = [{ id: 'rq', n: 'Reşat Çeyrek', s: 'q', w: 1.804, r: 11 }, { id: 'rh', n: 'Reşat Yarım', s: 'h', w: 3.608, r: 14 }, { id: 'rf', n: 'Reşat Tam', s: 'f', w: 7.216, r: 17 }];
   const GROUPS = [['karat', 'gKarat'], ['cum', 'gCum'], ['res', 'gRes']];
-  const DEF = { karat: { b: -2, s: 4 }, cum: { b: -1, s: 5 }, res: { b: 0, s: 8 } };
+  const DEF = { karat: { b: -2, s: 4 }, cum: { b: -5, s: 5 }, res: { b: -5, s: 5 } };
 
   const S = { usd: null, prev: null, rates: { USD: 1 }, cur: 'EUR', lang: 'de', view: 'v-prices', updated: null, ok: false, m: JSON.parse(JSON.stringify(DEF)), hist: [] };
   const store = (k, v) => { try { localStorage.setItem('al-' + k, JSON.stringify(v)); } catch (e) {} };
@@ -254,7 +254,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   S.cur = read('cur') || 'EUR';
   S.lang = read('lang') || ((navigator.language || '').startsWith('tr') ? 'tr' : 'de');
   S.view = read('view') || 'v-prices';
-  const sm = read('m'); if (sm) GROUPS.forEach(([k]) => { if (sm[k]) S.m[k] = { b: +sm[k].b || 0, s: +sm[k].s || 0 }; });
+  const sm = read('m2'); if (sm) GROUPS.forEach(([k]) => { if (sm[k]) S.m[k] = { b: +sm[k].b || 0, s: +sm[k].s || 0 }; });
   const sh = read('hist'); if (Array.isArray(sh)) S.hist = sh.filter(x => x && isFinite(x.t) && isFinite(x.p));
 
   const t = k => T[S.lang][k] ?? k;
@@ -439,7 +439,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
         <input id="m-${k}-s" type="number" step="0.5" inputmode="decimal" aria-label="${esc(t(n) + ' ' + t('sell'))} %" value="${S.m[k].s}">`).join('');
     GROUPS.forEach(([k]) => ['b', 's'].forEach(x => $(`m-${k}-${x}`).addEventListener('input', e => {
       const v = parseFloat(String(e.target.value).replace(',', '.'));
-      S.m[k][x] = isFinite(v) ? v : 0; store('m', S.m); render(false);
+      S.m[k][x] = isFinite(v) ? v : 0; store('m2', S.m); render(false);
     })));
   }
 
@@ -474,7 +474,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   $('ck').addEventListener('change', () => { const k = KARAT.some(x => x.id === $('ck').value); $('cq').value = k ? 10 : 1; calc(); });
   $('reload').addEventListener('click', load);
   $('share').addEventListener('click', share);
-  $('resetm').addEventListener('click', () => { S.m = JSON.parse(JSON.stringify(DEF)); store('m', S.m); buildSettings(); render(false); });
+  $('resetm').addEventListener('click', () => { S.m = JSON.parse(JSON.stringify(DEF)); store('m2', S.m); buildSettings(); render(false); });
 
   applyLang();
   $('ck').value = 'k22';
