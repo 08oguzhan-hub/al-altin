@@ -159,19 +159,19 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
     <div class="card">
       <h2 data-i="karatT"></h2>
-      <p class="sub" data-i="karatS"></p>
+      <p class="sub"><span data-i="karatS"></span> · <span id="pctKarat"></span></p>
       <table><thead><tr><th data-i="ayar"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="karat"></tbody></table>
     </div>
 
     <div class="row2">
       <div class="card">
         <h2>Cumhuriyet Altını</h2>
-        <p class="sub" data-i="coinS"></p>
+        <p class="sub"><span data-i="coinS"></span> · <span id="pctCum"></span></p>
         <table><thead><tr><th data-i="coin"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="cum"></tbody></table>
       </div>
       <div class="card">
         <h2>Reşat Altını</h2>
-        <p class="sub" data-i="coinS"></p>
+        <p class="sub"><span data-i="coinS"></span> · <span id="pctRes"></span></p>
         <table><thead><tr><th data-i="coin"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="res"></tbody></table>
       </div>
     </div>
@@ -214,7 +214,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
       <p class="sub" data-i="srcS"></p>
       <table class="srct"><thead><tr><th data-i="src"></th><th data-i="srcCol"></th><th></th></tr></thead><tbody id="srcList"></tbody></table>
     </div>
-    <p class="note" data-i="note"></p>
+    <p class="note"><span data-i="note"></span> · Version <span id="ver"></span></p>
   </section>
 </main>
 
@@ -227,6 +227,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <script>
 {
+  const APP_VERSION = '1.3';
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -373,6 +374,8 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('dot').classList.toggle('off', !S.ok && S.usd !== null);
     $('liveTxt').textContent = S.ok || S.usd === null ? t('live') + ' · ' + new Date().toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : t('offline');
     renderSources();
+    const pct = g => { const f = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString(loc()) + ' %'; return t('buy') + ' ' + f(S.m[g].b) + ' / ' + t('sell') + ' ' + f(S.m[g].s); };
+    $('pctKarat').textContent = pct('karat'); $('pctCum').textContent = pct('cum'); $('pctRes').textContent = pct('res');
     if (S.usd === null) return;
     if (!S.rates[S.cur]) S.cur = 'USD';
     const dir = fresh && S.prev !== null ? Math.sign(S.usd - S.prev) : 0;
@@ -476,13 +479,30 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   $('share').addEventListener('click', share);
   $('resetm').addEventListener('click', () => { S.m = JSON.parse(JSON.stringify(DEF)); store('m2', S.m); buildSettings(); render(false); });
 
+  // Neue Version auf dem Server? Dann einmal neu laden.
+  async function checkUpdate() {
+    if (location.protocol !== 'https:') return;
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      const v = (await r.json()).v;
+      if (v && v !== APP_VERSION && sessionStorage.getItem('al-reloaded') !== v) {
+        sessionStorage.setItem('al-reloaded', v);
+        const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+        location.reload();
+      }
+    } catch (e) {}
+  }
+  $('ver').textContent = APP_VERSION;
+
   applyLang();
   $('ck').value = 'k22';
   show(S.view);
   render(false);
   load();
   setInterval(load, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); checkUpdate(); } });
+  checkUpdate();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
