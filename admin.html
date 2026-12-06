@@ -79,8 +79,10 @@ table.vt td{white-space:normal}
 table.vt td:first-child{color:var(--mute);font-size:14px}
 table.vt tr.tot td{color:var(--ink);font-weight:700;border-top:2px solid var(--line)}
 .scroll{overflow-x:auto}
-table.vset{min-width:520px}
+table.vset{min-width:580px}
 table.vset td{padding:4px}
+table.vset td.cb{text-align:center}
+table.vset input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--gold)}
 table.vset input{min-height:42px;padding:6px 8px;text-align:right}
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -103,8 +105,8 @@ table.vset input{min-height:42px;padding:6px 8px;text-align:right}
     <table class="vt"><tbody id="vtab"></tbody></table>
     <details>
       <summary>Verarbeitung und Margen einstellen</summary>
-      <p>Verarbeitung = Arbeitslohn pro Gramm. Marge = dein Gewinn in Prozent. Die Werte sind Beispiele, trage deine eigenen ein. Sie werden nur auf diesem Gerät gespeichert und nicht veröffentlicht.</p>
-      <div class="scroll"><table class="vset"><thead><tr><th>Art</th><th>Verarb. min €/g</th><th>Verarb. max €/g</th><th>Marge min %</th><th>Marge max %</th></tr></thead><tbody id="vset"></tbody></table></div>
+      <p>Verarbeitung = Arbeitslohn pro Gramm. Marge = dein Gewinn in Prozent. Haken bei MwSt weg = Preis ohne MwSt (z. B. Armreifen, Sonderregel). Die Werte sind Beispiele, trage deine eigenen ein. Sie werden nur auf diesem Gerät gespeichert und nicht veröffentlicht.</p>
+      <div class="scroll"><table class="vset"><thead><tr><th>Art</th><th>Verarb. min €/g</th><th>Verarb. max €/g</th><th>Marge min %</th><th>Marge max %</th><th>MwSt</th></tr></thead><tbody id="vset"></tbody></table></div>
       <div class="two" style="margin-top:10px"><div><label for="vmw">MwSt (%)</label><input id="vmw" type="number" inputmode="decimal" min="0" step="1"></div><div><label for="vrd">Runden auf (€)</label><select id="vrd"><option value="1">1 €</option><option value="5">5 €</option><option value="10">10 €</option></select></div></div>
       <div class="row"><button class="btn" id="vreset">Beispielwerte wiederherstellen</button></div>
     </details>
@@ -480,11 +482,11 @@ Antworte auf Deutsch, kurz und praktisch.`;
   const VTYPES = [['ring', 'Ringe'], ['hals', 'Halsketten'], ['arm', 'Armketten'], ['reif', 'Armreifen'], ['ohr', 'Ohrringe']];
   // Beispielwerte: Verarbeitung in € pro Gramm (min/max), Marge in % (min/max)
   const VDEF = { mv: 2, mwst: 19, round: 5, t: {
-    ring: { vmin: 8, vmax: 15, mmin: 5, mmax: 20 },
-    hals: { vmin: 4, vmax: 8, mmin: 5, mmax: 20 },
-    arm: { vmin: 4, vmax: 8, mmin: 5, mmax: 20 },
-    reif: { vmin: 6, vmax: 12, mmin: 5, mmax: 20 },
-    ohr: { vmin: 10, vmax: 20, mmin: 5, mmax: 20 } } };
+    ring: { vmin: 8, vmax: 15, mmin: 5, mmax: 20, mw: true },
+    hals: { vmin: 4, vmax: 8, mmin: 5, mmax: 20, mw: true },
+    arm: { vmin: 4, vmax: 8, mmin: 5, mmax: 20, mw: true },
+    reif: { vmin: 6, vmax: 12, mmin: 5, mmax: 20, mw: false },
+    ohr: { vmin: 10, vmax: 20, mmin: 5, mmax: 20, mw: true } } };
   let V = JSON.parse(JSON.stringify(VDEF));
   try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; const keepM = sv.mv === VDEF.mv; VTYPES.forEach(([k]) => { if (sv.t[k]) { V.t[k] = { ...V.t[k], ...sv.t[k] }; if (!keepM) { V.t[k].mmin = VDEF.t[k].mmin; V.t[k].mmax = VDEF.t[k].mmax; } } }); V.mv = VDEF.mv; } } catch (e) {}
   let vType = 'ring';
@@ -493,12 +495,12 @@ Antworte auf Deutsch, kurz und praktisch.`;
 
   function vBuildSettings() {
     $('vtypes').innerHTML = VTYPES.map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === vType}">${esc(n)}</button>`).join('');
-    $('vset').innerHTML = VTYPES.map(([k, n]) => `<tr><td>${esc(n)}</td>${['vmin', 'vmax', 'mmin', 'mmax'].map(f => `<td><input data-k="${k}" data-f="${f}" type="number" inputmode="decimal" step="0.5" value="${V.t[k][f]}" aria-label="${esc(n)} ${f}"></td>`).join('')}</tr>`).join('');
+    $('vset').innerHTML = VTYPES.map(([k, n]) => `<tr><td>${esc(n)}</td>${['vmin', 'vmax', 'mmin', 'mmax'].map(f => `<td><input data-k="${k}" data-f="${f}" type="number" inputmode="decimal" step="0.5" value="${V.t[k][f]}" aria-label="${esc(n)} ${f}"></td>`).join('')}<td class="cb"><input type="checkbox" data-k="${k}" data-f="mw" ${V.t[k].mw !== false ? 'checked' : ''} aria-label="${esc(n)} mit MwSt"></td></tr>`).join('');
     $('vmw').value = V.mwst; $('vrd').value = String(V.round);
   }
 
   function vCalc() {
-    const w = Math.max(0, num('vw') || 0), k = $('vk').value, c = V.t[vType], m = 1 + V.mwst / 100, name = VTYPES.find(x => x[0] === vType)[1];
+    const w = Math.max(0, num('vw') || 0), k = $('vk').value, c = V.t[vType], mw = c.mw === false ? 0 : V.mwst, m = 1 + mw / 100, name = VTYPES.find(x => x[0] === vType)[1];
     if (!S.gram) { $('vres').textContent = 'Wartet auf den Goldkurs …'; $('vtab').innerHTML = ''; return; }
     if (!(w > 0)) { $('vres').textContent = 'Bitte das Gewicht eintragen.'; $('vtab').innerHTML = ''; return; }
     const gold = w * VPUR[k] * S.gram;
@@ -506,10 +508,10 @@ Antworte auf Deutsch, kurz und praktisch.`;
     lo.netto0 = gold + lo.arb; hi.netto0 = gold + hi.arb;
     lo.marge = lo.netto0 * c.mmin / 100; hi.marge = hi.netto0 * c.mmax / 100;
     lo.netto = lo.netto0 + lo.marge; hi.netto = hi.netto0 + hi.marge;
-    lo.mwst = lo.netto * V.mwst / 100; hi.mwst = hi.netto * V.mwst / 100;
+    lo.mwst = lo.netto * mw / 100; hi.mwst = hi.netto * mw / 100;
     lo.brutto = lo.netto * m; hi.brutto = hi.netto * m;
     const r = V.round, bl = rnd(lo.brutto, r), bh = rnd(hi.brutto, r), mid = rnd((lo.brutto + hi.brutto) / 2, r);
-    $('vres').innerHTML = `<p>${esc(name)} · ${esc(w.toLocaleString('de-DE'))} g · ${esc(k)} Karat · Verkaufspreis inkl. ${esc(V.mwst.toLocaleString('de-DE'))} % MwSt</p>
+    $('vres').innerHTML = `<p>${esc(name)} · ${esc(w.toLocaleString('de-DE'))} g · ${esc(k)} Karat · ${c.mw === false ? 'Verkaufspreis ohne MwSt (Sonderregel)' : 'Verkaufspreis inkl. ' + esc(V.mwst.toLocaleString('de-DE')) + ' % MwSt'}</p>
       <div class="rng"><span>${esc(eur(bl))}</span> – <span>${esc(eur(bh))}</span></div>
       <p>Mittelwert: <b>${esc(eur(mid))}</b> · pro Gramm ${esc(eur(lo.brutto / w))} – ${esc(eur(hi.brutto / w))}</p>`;
     const two = (a, b) => `${eur(a)} – ${eur(b)}`;
@@ -518,13 +520,13 @@ Antworte auf Deutsch, kurz und praktisch.`;
       ['Verarbeitung (' + c.vmin.toLocaleString('de-DE') + '–' + c.vmax.toLocaleString('de-DE') + ' €/g)', two(lo.arb, hi.arb)],
       ['Marge (' + c.mmin.toLocaleString('de-DE') + '–' + c.mmax.toLocaleString('de-DE') + ' %)', two(lo.marge, hi.marge)],
       ['Netto', two(lo.netto, hi.netto)],
-      ['MwSt ' + V.mwst.toLocaleString('de-DE') + ' %', two(lo.mwst, hi.mwst)]
+      c.mw === false ? ['MwSt', 'keine (Sonderregel)'] : ['MwSt ' + V.mwst.toLocaleString('de-DE') + ' %', two(lo.mwst, hi.mwst)]
     ];
-    $('vtab').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + `<tr class="tot"><td>Verkaufspreis brutto</td><td>${esc(two(lo.brutto, hi.brutto))}</td></tr>`;
+    $('vtab').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + `<tr class="tot"><td>${c.mw === false ? 'Verkaufspreis' : 'Verkaufspreis brutto'}</td><td>${esc(two(lo.brutto, hi.brutto))}</td></tr>`;
   }
 
   $('vtypes').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; vType = b.dataset.t; document.querySelectorAll('#vtypes button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === vType)); vCalc(); });
-  $('vset').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; const v = parseFloat(String(i.value).replace(',', '.')); V.t[i.dataset.k][i.dataset.f] = isFinite(v) ? v : 0; vSave(); vCalc(); });
+  $('vset').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; if (i.type === 'checkbox') { V.t[i.dataset.k].mw = i.checked; vSave(); vCalc(); return; } const v = parseFloat(String(i.value).replace(',', '.')); V.t[i.dataset.k][i.dataset.f] = isFinite(v) ? v : 0; vSave(); vCalc(); });
   $('vmw').addEventListener('input', () => { const v = num('vmw'); V.mwst = isFinite(v) ? v : 0; vSave(); vCalc(); });
   $('vrd').addEventListener('change', () => { V.round = +$('vrd').value; vSave(); vCalc(); });
   $('vreset').addEventListener('click', () => { V = JSON.parse(JSON.stringify(VDEF)); vSave(); vBuildSettings(); vCalc(); });
