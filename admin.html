@@ -81,6 +81,14 @@ table.vt tr.tot td{color:var(--ink);font-weight:700;border-top:2px solid var(--l
 .scroll{overflow-x:auto}
 table.vset{min-width:580px}
 table.vset td{padding:4px}
+.vitem{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.vitem:last-child{border-bottom:0}
+.vitem .t{font-weight:600}
+.vitem .p{font:700 19px Outfit,sans-serif;color:var(--gold)}
+.vitem .p span{white-space:nowrap}
+.vitem .d{color:var(--mute);font-size:13px}
+.vitem .nt{color:var(--ink);font-size:14px;font-style:italic}
+.vitem .x{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--down);font:600 14px Inter,sans-serif;cursor:pointer;padding:0 12px}
 table.vset td.cb{text-align:center}
 table.vset input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--gold)}
 table.vset input{min-height:42px;padding:6px 8px;text-align:right}
@@ -110,6 +118,17 @@ table.vset input{min-height:42px;padding:6px 8px;text-align:right}
       <div class="two" style="margin-top:10px"><div><label for="vmw">MwSt (%)</label><input id="vmw" type="number" inputmode="decimal" min="0" step="1"></div><div><label for="vrd">Runden auf (€)</label><select id="vrd"><option value="1">1 €</option><option value="5">5 €</option><option value="10">10 €</option></select></div></div>
       <div class="row"><button class="btn" id="vreset">Beispielwerte wiederherstellen</button></div>
     </details>
+    <label for="vnote" style="margin-top:12px">Notiz (optional)</label>
+    <input id="vnote" type="text" maxlength="80" placeholder="z. B. Kunde, Modell, Stein">
+    <div class="row"><button class="btn main" id="vkeep">Merken</button></div>
+    <p class="msg" id="vkeepMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="vlistCard">
+    <h2>Gemerkte Berechnungen</h2>
+    <p class="sub">Bleiben gespeichert, bis du sie löschst. Nur auf diesem Gerät.</p>
+    <div id="vlist"></div>
+    <div class="row" id="vlistAct" hidden><button class="btn" id="vclear">Alle löschen</button></div>
   </section>
   </div>
 
@@ -499,10 +518,9 @@ Antworte auf Deutsch, kurz und praktisch.`;
     $('vmw').value = V.mwst; $('vrd').value = String(V.round);
   }
 
-  function vCalc() {
-    const w = Math.max(0, num('vw') || 0), k = $('vk').value, c = V.t[vType], mw = c.mw === false ? 0 : V.mwst, m = 1 + mw / 100, name = VTYPES.find(x => x[0] === vType)[1];
-    if (!S.gram) { $('vres').textContent = 'Wartet auf den Goldkurs …'; $('vtab').innerHTML = ''; return; }
-    if (!(w > 0)) { $('vres').textContent = 'Bitte das Gewicht eintragen.'; $('vtab').innerHTML = ''; return; }
+  let vLast = null;
+  function vCompute(t, w, k) {
+    const c = V.t[t], mw = c.mw === false ? 0 : V.mwst, m = 1 + mw / 100;
     const gold = w * VPUR[k] * S.gram;
     const lo = { arb: w * c.vmin }, hi = { arb: w * c.vmax };
     lo.netto0 = gold + lo.arb; hi.netto0 = gold + hi.arb;
@@ -510,7 +528,48 @@ Antworte auf Deutsch, kurz und praktisch.`;
     lo.netto = lo.netto0 + lo.marge; hi.netto = hi.netto0 + hi.marge;
     lo.mwst = lo.netto * mw / 100; hi.mwst = hi.netto * mw / 100;
     lo.brutto = lo.netto * m; hi.brutto = hi.netto * m;
-    const r = V.round, bl = rnd(lo.brutto, r), bh = rnd(hi.brutto, r), mid = rnd((lo.brutto + hi.brutto) / 2, r);
+    const r = V.round;
+    return { gold, lo, hi, bl: rnd(lo.brutto, r), bh: rnd(hi.brutto, r), mid: rnd((lo.brutto + hi.brutto) / 2, r) };
+  }
+
+  // Merkliste
+  let VL = [];
+  try { VL = JSON.parse(localStorage.getItem('al-vlist')) || []; if (!Array.isArray(VL)) VL = []; } catch (e) { VL = []; }
+  const vlSave = () => { try { localStorage.setItem('al-vlist', JSON.stringify(VL)); return true; } catch (e) { return false; } };
+  function vRenderList() {
+    $('vlistAct').hidden = VL.length < 2;
+    if (!VL.length) { $('vlist').innerHTML = '<p class="sub" style="margin:0">Noch nichts gemerkt. Oben rechnen und auf „Merken“ tippen.</p>'; return; }
+    $('vlist').innerHTML = VL.map((it, i) => {
+      const name = (VTYPES.find(x => x[0] === it.t) || [, it.t])[1];
+      const d = new Date(it.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      let now = '';
+      if (S.gram && V.t[it.t] && VPUR[it.k]) { const c = vCompute(it.t, it.w, it.k); if (c.bl !== it.bl || c.bh !== it.bh) now = `<div class="d">Heute: ${esc(eur(c.bl))} – ${esc(eur(c.bh))}</div>`; }
+      return `<div class="vitem"><div><div class="t">${esc(name)} · ${esc(Number(it.w).toLocaleString('de-DE'))} g · ${esc(it.k)} Karat</div>
+        <div class="p"><span>${esc(eur(it.bl))}</span> – <span>${esc(eur(it.bh))}</span></div>
+        ${it.note ? `<div class="nt">${esc(it.note)}</div>` : ''}
+        <div class="d">Mittelwert ${esc(eur(it.mid))} · ${it.mw ? 'inkl. MwSt' : 'ohne MwSt'} · ${esc(d)} · Goldkurs ${esc(eur(it.gram))}/g</div>${now}</div>
+        <button class="x" data-i="${i}" aria-label="Löschen: ${esc(name)} ${esc(it.w)} g">Löschen</button></div>`;
+    }).join('');
+  }
+  $('vkeep').addEventListener('click', () => {
+    const m = $('vkeepMsg');
+    if (!vLast) { m.className = 'msg bad'; m.textContent = 'Erst Gewicht eintragen und Goldkurs abwarten.'; return; }
+    VL.unshift({ ...vLast, note: $('vnote').value.trim().slice(0, 80), at: Date.now() });
+    if (!vlSave()) { VL.shift(); m.className = 'msg bad'; m.textContent = 'Speichern nicht möglich.'; return; }
+    $('vnote').value = ''; m.className = 'msg ok'; m.textContent = '✓ Gemerkt (' + VL.length + ' gespeichert, siehe unten).';
+    vRenderList();
+  });
+  $('vlist').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; VL.splice(+b.dataset.i, 1); vlSave(); vRenderList(); });
+  $('vclear').addEventListener('click', () => { if (!confirm('Alle ' + VL.length + ' gemerkten Berechnungen löschen?')) return; VL = []; vlSave(); vRenderList(); });
+
+  function vCalc() {
+    vRenderList();
+    const w = Math.max(0, num('vw') || 0), k = $('vk').value, c = V.t[vType], mw = c.mw === false ? 0 : V.mwst, m = 1 + mw / 100, name = VTYPES.find(x => x[0] === vType)[1];
+    vLast = null;
+    if (!S.gram) { $('vres').textContent = 'Wartet auf den Goldkurs …'; $('vtab').innerHTML = ''; return; }
+    if (!(w > 0)) { $('vres').textContent = 'Bitte das Gewicht eintragen.'; $('vtab').innerHTML = ''; return; }
+    const { gold, lo, hi, bl, bh, mid } = vCompute(vType, w, k);
+    vLast = { t: vType, w, k, bl, bh, mid, gram: S.gram, mw: c.mw !== false };
     $('vres').innerHTML = `<p>${esc(name)} · ${esc(w.toLocaleString('de-DE'))} g · ${esc(k)} Karat · ${c.mw === false ? 'Verkaufspreis ohne MwSt (Sonderregel)' : 'Verkaufspreis inkl. ' + esc(V.mwst.toLocaleString('de-DE')) + ' % MwSt'}</p>
       <div class="rng"><span>${esc(eur(bl))}</span> – <span>${esc(eur(bh))}</span></div>
       <p>Mittelwert: <b>${esc(eur(mid))}</b> · pro Gramm ${esc(eur(lo.brutto / w))} – ${esc(eur(hi.brutto / w))}</p>`;
