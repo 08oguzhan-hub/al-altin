@@ -50,6 +50,16 @@ details{margin-top:8px;color:var(--mute);font-size:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:600}
 ol{padding-left:20px;margin:6px 0}
 a{color:var(--gold)}
+select{width:100%;font:16px Inter,sans-serif;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.btn.pick{width:100%;border-style:dashed;min-height:56px}
+#phPrev{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:14px;margin-top:12px;background:#000}
+#phPrev[hidden]{display:none}
+table.an td{white-space:normal;text-align:left;vertical-align:top}
+table.an td:first-child{color:var(--mute);width:38%;font-size:14px}
+.sum{margin-top:14px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.sum .big2{font:800 28px Outfit,sans-serif;color:var(--buy);white-space:nowrap}
+.sum .s2{font:700 20px Outfit,sans-serif;color:var(--gold);white-space:nowrap}
+.sum p{margin:2px 0;color:var(--mute);font-size:14px}
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -93,11 +103,13 @@ a{color:var(--gold)}
       <div><label for="kb">Ankauf · Alış (minus € pro Gramm)</label><input id="kb" type="number" inputmode="decimal" min="0" step="0.5"></div>
       <div><label for="ks">Verkauf · Satış (%)</label><input id="ks" type="number" inputmode="decimal" step="0.5"></div>
     </div>
+    <div id="silverAdmin" hidden>
     <h2 style="margin-top:16px">Silber</h2>
     <p class="sub">Aktueller Silberkurs, 999 pro Gramm: <b id="agLive">lädt …</b>. Abweichung vom reinen Silberwert in Prozent.</p>
     <div class="two">
       <div><label for="sb">Ankauf · Alış (%)</label><input id="sb" type="number" inputmode="decimal" step="0.5"></div>
       <div><label for="ss">Verkauf · Satış (%)</label><input id="ss" type="number" inputmode="decimal" step="0.5"></div>
+    </div>
     </div>
   </section>
 
@@ -105,6 +117,43 @@ a{color:var(--gold)}
     <h2>3. Vorschau</h2>
     <p class="sub">So sehen die Nutzer die Preise beim aktuellen Kurs.</p>
     <table><thead><tr><th></th><th>Ankauf</th><th>Verkauf</th></tr></thead><tbody id="prev"></tbody></table>
+  </section>
+
+  <section class="card" id="photoCard">
+    <h2>4. Foto-Analyse: Steine im Schmuck</h2>
+    <p class="sub">Foto vom Schmuckstück machen, Gewicht eintragen. Claude erkennt Steine und andere Nicht-Gold-Teile und schlägt vor, wie viel Gramm du abziehen solltest. Nur ein Richtwert.</p>
+    <label class="btn pick" for="ph"><span id="phLbl">📷 Foto aufnehmen oder wählen</span></label>
+    <input id="ph" type="file" accept="image/*" capture="environment" hidden>
+    <img id="phPrev" alt="Ausgewähltes Foto" hidden>
+    <div class="two" style="margin-top:12px">
+      <div><label for="pw">Gesamtgewicht (g)</label><input id="pw" type="number" inputmode="decimal" min="0" step="0.01" placeholder="z. B. 12.4"></div>
+      <div><label for="pk">Karat</label>
+        <select id="pk"><option value="auto">Vom Stempel ablesen</option><option value="24">24 Karat (999)</option><option value="22">22 Karat (916)</option><option value="21">21 Karat (875)</option><option value="18">18 Karat (750)</option><option value="14">14 Karat (585)</option></select></div>
+    </div>
+    <div class="row"><button class="btn main" id="analyze">Analysieren</button></div>
+    <p class="msg" id="anMsg"></p>
+    <div id="anRes" hidden>
+      <table class="an"><tbody id="anTab"></tbody></table>
+      <div class="two" style="margin-top:12px">
+        <div><label for="ad">Abzug für Steine (g)</label><input id="ad" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <div><label for="ak">Karat für die Berechnung</label><select id="ak"><option value="24">24 Karat</option><option value="22">22 Karat</option><option value="21">21 Karat</option><option value="18">18 Karat</option><option value="14">14 Karat</option></select></div>
+      </div>
+      <div class="sum" id="anSum"></div>
+      <div class="row"><button class="btn" id="toCart">In den Warenkorb der App</button><a class="btn" href="./">Zur App</a></div>
+    </div>
+    <details>
+      <summary>Claude-Schlüssel (einmalig einrichten)</summary>
+      <label for="ckey" style="margin-top:6px">Anthropic API-Schlüssel</label>
+      <input id="ckey" type="password" autocomplete="off" placeholder="sk-ant-…">
+      <div class="row"><button class="btn" id="ckeySave">Speichern</button><button class="btn" id="ckeyDel">Löschen</button></div>
+      <p class="msg" id="ckeyMsg"></p>
+      <ol>
+        <li>Auf <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> ein Konto anlegen.</li>
+        <li>Unter <b>Billing</b> Guthaben aufladen, z. B. 10 €. Eine Analyse kostet etwa 2–5 Cent.</li>
+        <li>Unter <b>API Keys</b> auf <b>Create Key</b> tippen, kopieren und hier einfügen.</li>
+      </ol>
+      <p>Der Schlüssel bleibt nur auf diesem Gerät gespeichert.</p>
+    </details>
   </section>
 
   <section class="card">
@@ -124,6 +173,7 @@ a{color:var(--gold)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const eur = v => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
   const num = id => parseFloat(String($(id).value).replace(',', '.'));
+  const SHOW_SILVER = false;
   const S = { gram: null, ag: null, sha: null, cfg: null };
   const SILVER = [['999', 0.999], ['925', 0.925], ['900', 0.9], ['800', 0.8]];
   let token = ''; try { token = localStorage.getItem('al-admin-token') || ''; } catch (e) {}
@@ -184,7 +234,7 @@ a{color:var(--gold)}
     COINS.forEach(([n, w]) => { const v = w * P22 * g; out.push(`<tr><td>${esc(n)}</td><td class="b">${isFinite(m.b) ? eur(v * (1 + m.b / 100)) : '–'}</td><td class="s">${isFinite(m.s) ? eur(v * (1 + m.s / 100)) : '–'}</td></tr>`); });
     out.push('<tr class="sep"><td colspan="3">Karat (pro Gramm)</td></tr>');
     KARAT.forEach(([a, p]) => { const v = p * g; out.push(`<tr><td>${a} Karat</td><td class="b">${eur(Math.max(0, v - kb))}</td><td class="s">${eur(v * (1 + ks / 100))}</td></tr>`); });
-    if (S.ag) {
+    if (SHOW_SILVER && S.ag) {
       const sb = num('sb') || 0, ss = num('ss') || 0;
       out.push('<tr class="sep"><td colspan="3">Silber (pro Gramm)</td></tr>');
       SILVER.forEach(([a, p]) => { const v = p * S.ag; out.push(`<tr><td>Silber ${a}</td><td class="b">${eur(v * (1 + sb / 100))}</td><td class="s">${eur(v * (1 + ss / 100))}</td></tr>`); });
@@ -237,6 +287,135 @@ a{color:var(--gold)}
       if (e.status === 409) S.sha = null;
     }
     $('save').disabled = false;
+  });
+
+  // ---------- Foto-Analyse mit Claude ----------
+  const PUR = { 24: 0.9999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585 };
+  let ckey = ''; try { ckey = localStorage.getItem('al-anthropic-key') || ''; } catch (e) {}
+  $('ckey').value = ckey;
+  const A = { img: null, res: null };
+  $('ckeySave').addEventListener('click', () => { ckey = $('ckey').value.trim(); try { localStorage.setItem('al-anthropic-key', ckey); } catch (e) {} $('ckeyMsg').className = 'msg ok'; $('ckeyMsg').textContent = ckey ? '✓ Gespeichert.' : 'Leer.'; });
+  $('ckeyDel').addEventListener('click', () => { ckey = ''; $('ckey').value = ''; try { localStorage.removeItem('al-anthropic-key'); } catch (e) {} $('ckeyMsg').className = 'msg'; $('ckeyMsg').textContent = 'Gelöscht.'; });
+
+  // Foto verkleinern (spart Kosten und Zeit): längste Seite 1568 px, JPEG
+  function shrink(file) {
+    return new Promise((ok, bad) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1568 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        const d = c.toDataURL('image/jpeg', 0.85);
+        ok({ data: d.split(',')[1], url: d });
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Bild konnte nicht gelesen werden')); };
+      im.src = url;
+    });
+  }
+  $('ph').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { A.img = await shrink(f); $('phPrev').src = A.img.url; $('phPrev').hidden = false; $('phLbl').textContent = '📷 Anderes Foto wählen'; $('anMsg').textContent = ''; }
+    catch (err) { $('anMsg').className = 'msg bad'; $('anMsg').textContent = err.message; }
+  });
+
+  const SCHEMA = {
+    type: 'object',
+    properties: {
+      schmuckart: { type: 'string', description: 'Art des Stücks, z. B. Ring, Kette, Armband, Ohrringe, Münze' },
+      stempel: { type: 'string', description: 'Abgelesener Stempel, z. B. 585, 750, 22K; leer wenn nicht lesbar' },
+      karat: { type: 'string', enum: ['24', '22', '21', '18', '14', 'unklar'] },
+      steine_vorhanden: { type: 'boolean' },
+      steine_beschreibung: { type: 'string', description: 'Welche Steine oder Nicht-Gold-Teile, Anzahl, ungefähre Größe' },
+      abzug_min_g: { type: 'number' },
+      abzug_max_g: { type: 'number' },
+      abzug_empfehlung_g: { type: 'number', description: 'Empfohlener Abzug in Gramm vom Gesamtgewicht' },
+      sicherheit: { type: 'string', enum: ['hoch', 'mittel', 'niedrig'] },
+      hinweise: { type: 'string', description: 'Kurze Begründung und Tipps, z. B. was man prüfen sollte' }
+    },
+    required: ['schmuckart', 'stempel', 'karat', 'steine_vorhanden', 'steine_beschreibung', 'abzug_min_g', 'abzug_max_g', 'abzug_empfehlung_g', 'sicherheit', 'hinweise'],
+    additionalProperties: false
+  };
+
+  async function analyze() {
+    const msg = $('anMsg'), w = num('pw'), pk = $('pk').value;
+    if (!ckey) { msg.className = 'msg bad'; msg.textContent = 'Bitte zuerst unten den Claude-Schlüssel eintragen.'; return; }
+    if (!A.img) { msg.className = 'msg bad'; msg.textContent = 'Bitte zuerst ein Foto aufnehmen.'; return; }
+    if (!(w > 0)) { msg.className = 'msg bad'; msg.textContent = 'Bitte das Gesamtgewicht in Gramm eintragen.'; return; }
+    $('analyze').disabled = true; msg.className = 'msg'; msg.textContent = 'Claude analysiert das Foto … (ca. 10–30 Sekunden)';
+    try {
+      const { default: Anthropic } = await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.12.0/+esm');
+      const client = new Anthropic({ apiKey: ckey, dangerouslyAllowBrowser: true });
+      const prompt = `Du bist ein erfahrener Goldankäufer und Juwelier in Deutschland. Analysiere das Foto eines Schmuckstücks für einen Goldankauf.
+Gesamtgewicht laut Waage: ${w} g.
+Karat laut Händler: ${pk === 'auto' ? 'unbekannt, bitte vom Stempel ablesen falls sichtbar' : pk + ' Karat'}.
+
+Aufgabe:
+1. Erkenne die Art des Stücks und lies den Stempel (Feingehalt), falls sichtbar.
+2. Erkenne alle Steine (Diamanten, Zirkonia, Farbsteine, Perlen) und andere Teile, die kein Gold sind (Emaille, Stahlfedern im Verschluss, Kunststoff, Kleber, Füllungen).
+3. Schätze das Gesamtgewicht dieser Nicht-Gold-Teile in Gramm. Nutze typische Größen und Dichten (Diamant/Zirkonia ca. 0,2 g pro Karat Stein, Zirkonia ist schwerer als Diamant). Gib eine Spanne und eine vorsichtige Empfehlung an, die eher etwas mehr als zu wenig abzieht. Der Abzug darf nicht größer als das Gesamtgewicht sein.
+4. Wenn keine Steine zu sehen sind, ist der Abzug 0.
+5. Sag ehrlich, wenn das Foto unscharf ist oder etwas nicht sicher erkennbar ist.
+Antworte auf Deutsch, kurz und praktisch.`;
+      const r = await client.beta.messages.create({
+        model: 'claude-opus-5-5',
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: A.img.data } },
+          { type: 'text', text: prompt }
+        ] }]
+      });
+      if (r.stop_reason === 'refusal') throw new Error('Claude konnte dieses Foto nicht analysieren. Bitte ein anderes Foto versuchen.');
+      if (r.stop_reason === 'max_tokens') throw new Error('Antwort unvollständig. Bitte erneut versuchen.');
+      const txt = r.content.filter(b => b.type === 'text').map(b => b.text).join('');
+      A.res = JSON.parse(txt);
+      showResult(w, pk);
+      msg.className = 'msg ok'; msg.textContent = '✓ Analyse fertig.';
+    } catch (e) {
+      const st = e && e.status;
+      msg.className = 'msg bad';
+      msg.textContent = st === 401 ? 'Claude-Schlüssel ungültig. Bitte prüfen.' : st === 402 || /credit|balance/i.test(e.message || '') ? 'Kein Guthaben mehr im Anthropic-Konto. Bitte aufladen.' : st === 429 ? 'Zu viele Anfragen. Bitte kurz warten.' : 'Analyse fehlgeschlagen: ' + (e.message || e);
+    }
+    $('analyze').disabled = false;
+  }
+
+  function showResult(w, pk) {
+    const a = A.res, rows = [
+      ['Stück', a.schmuckart], ['Stempel', a.stempel || 'nicht lesbar'], ['Karat (erkannt)', a.karat === 'unklar' ? 'unklar' : a.karat + ' Karat'],
+      ['Steine / Nicht-Gold', a.steine_vorhanden ? a.steine_beschreibung : 'Keine erkannt'],
+      ['Abzug-Spanne', `${a.abzug_min_g.toLocaleString('de-DE')} – ${a.abzug_max_g.toLocaleString('de-DE')} g`],
+      ['Empfehlung', `${a.abzug_empfehlung_g.toLocaleString('de-DE')} g abziehen`], ['Sicherheit', a.sicherheit], ['Hinweise', a.hinweise]
+    ];
+    $('anTab').innerHTML = rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+    $('ad').value = Math.max(0, Math.min(w, +a.abzug_empfehlung_g || 0));
+    $('ak').value = pk !== 'auto' ? pk : (PUR[a.karat] ? a.karat : '14');
+    $('anRes').hidden = false;
+    calcNet();
+  }
+
+  function calcNet() {
+    const w = num('pw') || 0, d = Math.max(0, num('ad') || 0), k = $('ak').value, net = Math.max(0, w - d);
+    if (!S.gram) { $('anSum').textContent = 'Kein Goldkurs verfügbar.'; return; }
+    const v = net * PUR[k] * S.gram, minus = num('kb') || 0, ks = num('ks') || 0;
+    const buy = Math.max(0, v - minus * net), sell = v * (1 + ks / 100);
+    $('anSum').innerHTML = `<p>${esc(w.toLocaleString('de-DE'))} g − ${esc(d.toLocaleString('de-DE'))} g Steine = <b>${esc(net.toLocaleString('de-DE', { maximumFractionDigits: 2 }))} g ${esc(k)} Karat</b></p>
+      <p>Ankauf (Goldwert − ${esc(minus.toLocaleString('de-DE'))} € pro Gramm)</p><div class="big2">${esc(eur(buy))}</div>
+      <p>Verkaufswert: <span class="s2">${esc(eur(sell))}</span></p>`;
+    A.net = net; A.k = k;
+  }
+  ['pw', 'ad'].forEach(id => $(id).addEventListener('input', calcNet));
+  $('ak').addEventListener('change', calcNet);
+  $('analyze').addEventListener('click', analyze);
+  $('toCart').addEventListener('click', () => {
+    if (!(A.net > 0)) return;
+    let cart = []; try { cart = JSON.parse(localStorage.getItem('al-cart')) || []; } catch (e) {}
+    const id = 'k' + A.k, ex = cart.find(x => x.id === id);
+    if (ex) ex.q = Math.round((ex.q + A.net) * 100) / 100; else cart.push({ id, q: Math.round(A.net * 100) / 100 });
+    try { localStorage.setItem('al-cart', JSON.stringify(cart)); } catch (e) {}
+    $('anMsg').className = 'msg ok'; $('anMsg').textContent = '✓ ' + A.net.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' g ' + A.k + ' Karat im Warenkorb der App.';
   });
 
   loadConfig();

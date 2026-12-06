@@ -202,7 +202,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
       </div>
     </div>
 
-    <div class="card silver">
+    <div class="card silver" id="silverCard" hidden>
       <h2 data-i="silT"></h2>
       <p class="sub"><span data-i="silS"></span> <span id="agSpot"></span></p>
       <table><thead><tr><th data-i="silCol"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="silver"></tbody></table>
@@ -263,7 +263,8 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <script>
 {
-  const APP_VERSION = '1.9';
+  const APP_VERSION = '2.0';
+  const SHOW_SILVER = false; // Silber vorerst ausgeblendet (auf true setzen zum Einblenden)
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -426,7 +427,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
       .then(j => j.rates)
       .catch(() => getJSON(['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 'https://latest.currency-api.pages.dev/v1/currencies/usd.json']).then(j => ({ EUR: +j.usd.eur, TRY: +j.usd.try })))
       .catch(() => null);
-    const agP = loadSilver();
+    const agP = SHOW_SILVER ? loadSilver() : Promise.resolve();
     let res = await Promise.all(SOURCES.filter(x => x.kind !== 'daily').map(ask));
     const needDaily = !res.some(r => r && r.src.kind === 'spot') || Date.now() - lastDaily > 30 * 60e3;
     if (needDaily) { lastDaily = Date.now(); res.push(await ask(SOURCES.find(x => x.kind === 'daily'))); }
@@ -471,7 +472,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('ck').innerHTML = `<optgroup label="${esc(t('gKarat'))}">${KARAT.map(k => `<option value="${k.id}">${k.a} ${esc(t('karat'))} · ${k.d}</option>`).join('')}</optgroup>`
       + `<optgroup label="${esc(t('gCum'))}">${CUM.map(c => `<option value="${c.id}">${c.n}</option>`).join('')}</optgroup>`
       + `<optgroup label="${esc(t('gRes'))}">${RES.map(c => `<option value="${c.id}">${c.n}</option>`).join('')}</optgroup>`
-      + `<optgroup label="${esc(t('silT'))}">${SILVER.map(x => `<option value="${x.id}">${esc(t('silT'))} ${x.a} · ${esc(t(x.n))}</option>`).join('')}</optgroup>`;
+      + (!SHOW_SILVER ? '' : `<optgroup label="${esc(t('silT'))}">${SILVER.map(x => `<option value="${x.id}">${esc(t('silT'))} ${x.a} · ${esc(t(x.n))}</option>`).join('')}</optgroup>`);
     $('ck').value = sel;
   }
 
@@ -504,7 +505,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('karat').innerHTML = KARAT.map(k => row(`<div class="cell"><span class="k" style="background:${k.c}">${k.a}</span><div><span class="n">${k.a} ${esc(t('karat'))}</span><span class="d">${k.d}</span></div></div>`, g * k.p, 'karat', dir)).join('');
     $('cum').innerHTML = CUM.map(c => row(coinLeft(c), c.w * P22 * g, 'cum', dir)).join('');
     $('res').innerHTML = RES.map(c => row(coinLeft(c), c.w * P22 * g, 'res', dir)).join('');
-    renderSilver(dir);
+    if (SHOW_SILVER) renderSilver(dir);
     drawSpark();
     calc();
   }
@@ -545,7 +546,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     const a = SILVER.find(x => x.id === id); if (a) return { k: { d: a.a }, ag: true, fine: q => q * a.p, grp: 'silber', name: t('silT') + ' ' + a.a, unit: 'g', step: 1, icon: `<span class="k ag">${a.a}</span>` };
     return null;
   };
-  S.cart = (read('cart') || []).filter(x => x && itemInfo(x.id) && x.q > 0);
+  S.cart = (read('cart') || []).filter(x => x && itemInfo(x.id) && x.q > 0 && (SHOW_SILVER || !itemInfo(x.id).ag));
   const saveCart = () => store('cart', S.cart);
   const qtyTxt = (inf, q) => inf.k ? q.toLocaleString(loc(), { maximumFractionDigits: 2 }) + ' g' : q + ' ' + inf.unit;
   const itemVal = (inf, q) => inf.ag ? (S.ag === null ? null : inf.fine(q) * agGram()) : (S.usd === null ? null : inf.fine(q) * gram());
@@ -633,7 +634,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     L.push('');
     CUM.forEach(c => { const [b, s] = bs(c.w * P22 * g, 'cum'); L.push(`${c.n}: ${fmt(b)} / ${fmt(s)}`); });
     RES.forEach(c => { const [b, s] = bs(c.w * P22 * g, 'res'); L.push(`${c.n}: ${fmt(b)} / ${fmt(s)}`); });
-    if (S.ag !== null) { L.push(''); SILVER.forEach(x => { const [b, s] = bs(agGram() * x.p, 'silber'); L.push(`${t('silT')} ${x.a} (g): ${fmt(b)} / ${fmt(s)}`); }); }
+    if (SHOW_SILVER && S.ag !== null) { L.push(''); SILVER.forEach(x => { const [b, s] = bs(agGram() * x.p, 'silber'); L.push(`${t('silT')} ${x.a} (g): ${fmt(b)} / ${fmt(s)}`); }); }
     const text = L.join('\n');
     if (navigator.share) { try { await navigator.share({ title: 'Al Altın', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch (e) {}
@@ -667,6 +668,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     } catch (e) {}
   }
   $('ver').textContent = APP_VERSION;
+  $('silverCard').hidden = !SHOW_SILVER;
 
   applyLang();
   $('ck').value = 'k22';
