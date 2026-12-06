@@ -1,8 +1,14 @@
 {
   "hinweis": "Preis-Einstellungen für Al Altın. Wird über admin.html geändert.",
-  "ceyrek": { "ankauf": 170, "verkauf": 195 },
+  "ceyrek": {
+    "ankauf": 170,
+    "verkauf": 195
+  },
   "stichtag": "2026-12-06",
-  "karat": { "ankauf": -2, "verkauf": 4 },
+  "karat": {
+    "ankaufMinus": 5,
+    "verkauf": 4
+  },
   "margins": null,
   "geaendert": "2026-12-06"
 }

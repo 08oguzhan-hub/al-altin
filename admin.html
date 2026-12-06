@@ -88,9 +88,9 @@ a{color:var(--gold)}
       <div><label for="cs">Verkauf · Satış (€)</label><input id="cs" type="number" inputmode="decimal" min="0" step="1"></div>
     </div>
     <h2 style="margin-top:16px">Gold nach Karat</h2>
-    <p class="sub">Abweichung vom reinen Goldwert in Prozent, z. B. −2 und 4.</p>
+    <p class="sub">Ankauf: Goldwert pro Gramm minus fester Betrag in €. Verkauf: Aufschlag in Prozent.</p>
     <div class="two">
-      <div><label for="kb">Ankauf · Alış (%)</label><input id="kb" type="number" inputmode="decimal" step="0.5"></div>
+      <div><label for="kb">Ankauf · Alış (minus € pro Gramm)</label><input id="kb" type="number" inputmode="decimal" min="0" step="0.5"></div>
       <div><label for="ks">Verkauf · Satış (%)</label><input id="ks" type="number" inputmode="decimal" step="0.5"></div>
     </div>
   </section>
@@ -154,7 +154,7 @@ a{color:var(--gold)}
     } catch (e) { S.cfg = null; }
     const c = S.cfg || {};
     $('cb').value = c.ceyrek?.ankauf ?? 170; $('cs').value = c.ceyrek?.verkauf ?? 195;
-    $('kb').value = c.karat?.ankauf ?? -2; $('ks').value = c.karat?.verkauf ?? 4;
+    $('kb').value = c.karat?.ankaufMinus ?? 5; $('ks').value = c.karat?.verkauf ?? 4;
     $('lastChange').textContent = c.geaendert ? 'Zuletzt geändert: ' + new Date(c.geaendert).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     preview();
   }
@@ -170,7 +170,7 @@ a{color:var(--gold)}
     out.push('<tr class="sep"><td colspan="3">Münzen (pro Stück)</td></tr>');
     COINS.forEach(([n, w]) => { const v = w * P22 * g; out.push(`<tr><td>${esc(n)}</td><td class="b">${isFinite(m.b) ? eur(v * (1 + m.b / 100)) : '–'}</td><td class="s">${isFinite(m.s) ? eur(v * (1 + m.s / 100)) : '–'}</td></tr>`); });
     out.push('<tr class="sep"><td colspan="3">Karat (pro Gramm)</td></tr>');
-    KARAT.forEach(([a, p]) => { const v = p * g; out.push(`<tr><td>${a} Karat</td><td class="b">${eur(v * (1 + kb / 100))}</td><td class="s">${eur(v * (1 + ks / 100))}</td></tr>`); });
+    KARAT.forEach(([a, p]) => { const v = p * g; out.push(`<tr><td>${a} Karat</td><td class="b">${eur(Math.max(0, v - kb))}</td><td class="s">${eur(v * (1 + ks / 100))}</td></tr>`); });
     $('prev').innerHTML = out.join('');
   }
 
@@ -201,11 +201,11 @@ a{color:var(--gold)}
     const cb = num('cb'), cs = num('cs'), kb = num('kb'), ks = num('ks');
     if (!token) { msg.className = 'msg bad'; msg.textContent = 'Bitte zuerst unter 1. den Schlüssel eintragen.'; return; }
     if (!S.gram) { msg.className = 'msg bad'; msg.textContent = 'Kein aktueller Goldkurs. Bitte später erneut versuchen.'; return; }
-    if (!(cb > 0) || !(cs > 0) || cb > cs || !isFinite(kb) || !isFinite(ks)) { msg.className = 'msg bad'; msg.textContent = 'Bitte gültige Werte eingeben (Ankauf kleiner als Verkauf).'; return; }
+    if (!(cb > 0) || !(cs > 0) || cb > cs || !(kb >= 0) || !isFinite(ks)) { msg.className = 'msg bad'; msg.textContent = 'Bitte gültige Werte eingeben (Ankauf kleiner als Verkauf).'; return; }
     $('save').disabled = true; msg.className = 'msg'; msg.textContent = 'Speichere …';
     const now = new Date(), d = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const m = margins();
-    const cfg = { hinweis: 'Preis-Einstellungen für Al Altın. Wird über admin.html geändert.', ceyrek: { ankauf: cb, verkauf: cs }, stichtag: d, karat: { ankauf: kb, verkauf: ks }, margins: { cum: m, res: m }, kursBeimSpeichern: +S.gram.toFixed(4), geaendert: now.toISOString() };
+    const cfg = { hinweis: 'Preis-Einstellungen für Al Altın. Wird über admin.html geändert.', ceyrek: { ankauf: cb, verkauf: cs }, stichtag: d, karat: { ankaufMinus: kb, verkauf: ks }, margins: { cum: m, res: m }, kursBeimSpeichern: +S.gram.toFixed(4), geaendert: now.toISOString() };
     try {
       if (!S.sha) { try { S.sha = (await gh(API + '?ref=main')).sha; } catch (e) { if (e.status !== 404) throw e; } }
       const body = { message: `Preise geändert: Çeyrek ${cb} € / ${cs} €`, content: b64enc(JSON.stringify(cfg, null, 2) + '\n'), branch: 'main', ...(S.sha ? { sha: S.sha } : {}) };

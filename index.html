@@ -255,7 +255,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <script>
 {
-  const APP_VERSION = '1.7';
+  const APP_VERSION = '1.8';
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -275,7 +275,8 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   const CUM = [{ id: 'cq', n: 'Çeyrek', s: 'q', w: 1.754, r: 11 }, { id: 'ch', n: 'Yarım', s: 'h', w: 3.508, r: 14 }, { id: 'cf', n: 'Tam', s: 'f', w: 7.016, r: 17 }];
   const RES = [{ id: 'rq', n: 'Reşat Çeyrek', s: 'q', w: 1.804, r: 11 }, { id: 'rh', n: 'Reşat Yarım', s: 'h', w: 3.608, r: 14 }, { id: 'rf', n: 'Reşat Tam', s: 'f', w: 7.216, r: 17 }];
   const GROUPS = [['karat', 'gKarat'], ['cum', 'gCum'], ['res', 'gRes']];
-  const DEF = { karat: { b: -2, s: 4 }, cum: { b: -5, s: 5 }, res: { b: -5, s: 5 } };
+  // karat.minus: Ankauf = Goldwert minus so viele € pro Gramm (Regel von Oğuzhan: 5 €)
+  const DEF = { karat: { b: -2, s: 4, minus: 5 }, cum: { b: -5, s: 5 }, res: { b: -5, s: 5 } };
   // Preise legt nur der Admin fest: config.json im GitHub-Projekt (admin.html schreibt sie).
   const CONFIG_URLS = ['https://raw.githubusercontent.com/08oguzhan-hub/al-altin/main/config.json', 'config.json'];
   const CEYREK_FINE = 1.754 * 0.9166;
@@ -292,7 +293,13 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   const loc = () => S.lang === 'tr' ? 'tr-TR' : 'de-DE';
   const fmt = (v, d = 2) => new Intl.NumberFormat(loc(), { style: 'currency', currency: S.cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
   const gram = () => S.usd * (S.rates[S.cur] || 1) / OZ;
-  const bs = (val, g) => [val * (1 + S.m[g].b / 100), val * (1 + S.m[g].s / 100)];
+  const eurTo = () => S.cur === 'EUR' ? 1 : (S.rates[S.cur] && S.rates.EUR ? S.rates[S.cur] / S.rates.EUR : 1);
+  // grams: Gewicht des Postens (nur für den €-Abzug pro Gramm beim Karat-Ankauf)
+  const bs = (val, g, grams = 1) => {
+    const m = S.m[g], sell = val * (1 + m.s / 100);
+    const buy = g === 'karat' && isFinite(m.minus) ? Math.max(0, val - m.minus * eurTo() * grams) : val * (1 + m.b / 100);
+    return [buy, sell];
+  };
 
   const coinSvg = r => `<svg class="coin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21.5" r="${r}" fill="#7d570e"/><circle cx="20" cy="20" r="${r}" fill="#e9b949"/><circle cx="20" cy="20" r="${r - 3}" fill="none" stroke="#fff3c4" stroke-width="1.4" stroke-dasharray="2 2"/><circle cx="${20 - r / 3}" cy="${20 - r / 3}" r="${r / 3}" fill="#ffffff66"/></svg>`;
 
@@ -368,7 +375,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   }
   async function applyConfig(cfg) {
     if (!cfg) return;
-    if (cfg.karat && isFinite(cfg.karat.ankauf) && isFinite(cfg.karat.verkauf)) S.m.karat = { b: +cfg.karat.ankauf, s: +cfg.karat.verkauf };
+    if (cfg.karat && isFinite(cfg.karat.verkauf)) S.m.karat = { b: isFinite(cfg.karat.ankauf) ? +cfg.karat.ankauf : DEF.karat.b, s: +cfg.karat.verkauf, minus: cfg.karat.ankaufMinus == null ? undefined : +cfg.karat.ankaufMinus };
     let m = cfg.margins && okM(cfg.margins.cum) ? cfg.margins : null;
     if (m) { S.m.cum = { b: +m.cum.b, s: +m.cum.s }; S.m.res = okM(m.res) ? { b: +m.res.b, s: +m.res.s } : { ...S.m.cum }; }
     else if (cfg.ceyrek && +cfg.ceyrek.ankauf > 0 && +cfg.ceyrek.verkauf > 0) {
@@ -512,7 +519,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     const q = readQ();
     $('add').disabled = !(q > 0);
     if (S.usd !== null && q > 0) {
-      const [b, s] = bs(inf.fine(q) * gram(), inf.grp);
+      const [b, s] = bs(inf.fine(q) * gram(), inf.grp, q);
       $('pv').innerHTML = `${esc(t('thisItem'))} <b>${esc(fmt(b))}</b> / <b>${esc(fmt(s))}</b>`;
     } else $('pv').textContent = '';
     renderCart();
@@ -527,7 +534,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('cart').innerHTML = S.cart.map((it, i) => {
       const inf = itemInfo(it.id), fine = inf.fine(it.q); tf += fine;
       let pr = '';
-      if (g !== null) { const [b, s] = bs(fine * g, inf.grp); tb += b; ts += s; pr = `<b class="pb">${esc(fmt(b))}</b><b class="ps">${esc(fmt(s))}</b>`; }
+      if (g !== null) { const [b, s] = bs(fine * g, inf.grp, it.q); tb += b; ts += s; pr = `<b class="pb">${esc(fmt(b))}</b><b class="ps">${esc(fmt(s))}</b>`; }
       return `<li><span class="ic">${inf.icon}</span><div class="nm"><b>${esc(inf.name)}</b><span>${esc(inf.k ? inf.k.d : inf.c.w.toLocaleString(loc()) + ' g')}</span></div>
         <div class="ct"><button class="qb" data-a="dec" data-i="${i}" aria-label="${esc(t('less'))}">−</button><span class="qv">${esc(qtyTxt(inf, it.q))}</span><button class="qb" data-a="inc" data-i="${i}" aria-label="${esc(t('more'))}">+</button><button class="qb x" data-a="del" data-i="${i}" aria-label="${esc(t('remove'))}">×</button></div>
         <div class="pr">${pr}</div></li>`;
@@ -556,7 +563,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     if (S.usd === null || !S.cart.length) return;
     const g = gram(); let tb = 0, ts = 0;
     const L = [`*Al Altın – ${t('cartT')}* · ${new Date().toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}`, `(${t('buy')} / ${t('sell')})`, ''];
-    S.cart.forEach(it => { const inf = itemInfo(it.id), [b, s] = bs(inf.fine(it.q) * g, inf.grp); tb += b; ts += s; L.push(`${qtyTxt(inf, it.q)} ${inf.name}: ${fmt(b)} / ${fmt(s)}`); });
+    S.cart.forEach(it => { const inf = itemInfo(it.id), [b, s] = bs(inf.fine(it.q) * g, inf.grp, it.q); tb += b; ts += s; L.push(`${qtyTxt(inf, it.q)} ${inf.name}: ${fmt(b)} / ${fmt(s)}`); });
     L.push('', `*${t('total')}: ${fmt(tb)} / ${fmt(ts)}*`, '', t('hint'));
     const text = L.join('\n');
     if (navigator.share) { try { await navigator.share({ title: 'Al Altın', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
