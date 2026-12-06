@@ -60,6 +60,21 @@ table.an td:first-child{color:var(--mute);width:38%;font-size:14px}
 .sum .big2{font:800 28px Outfit,sans-serif;color:var(--buy);white-space:nowrap}
 .sum .s2{font:700 20px Outfit,sans-serif;color:var(--gold);white-space:nowrap}
 .sum p{margin:2px 0;color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1c1408}
+.vres{margin-top:14px;padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.vres .rng{font:800 clamp(26px,7vw,40px)/1.15 Outfit,sans-serif;color:var(--gold)}
+.vres .rng span{white-space:nowrap}
+.vres p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.vres b{color:var(--ink)}
+table.vt td{white-space:normal}
+table.vt td:first-child{color:var(--mute);font-size:14px}
+table.vt tr.tot td{color:var(--ink);font-weight:700;border-top:2px solid var(--line)}
+.scroll{overflow-x:auto}
+table.vset{min-width:520px}
+table.vset td{padding:4px}
+table.vset input{min-height:42px;padding:6px 8px;text-align:right}
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -119,6 +134,12 @@ table.an td:first-child{color:var(--mute);width:38%;font-size:14px}
     <table><thead><tr><th></th><th>Ankauf</th><th>Verkauf</th></tr></thead><tbody id="prev"></tbody></table>
   </section>
 
+  <section class="card">
+    <button class="btn main" id="save">Für alle Nutzer speichern</button>
+    <p class="msg" id="saveMsg"></p>
+    <div class="row"><a class="btn" href="./">Zur App</a><span class="sub" id="lastChange" style="margin:0"></span></div>
+  </section>
+
   <section class="card" id="photoCard">
     <h2>4. Foto-Analyse: Steine im Schmuck</h2>
     <p class="sub">Foto vom Schmuckstück machen, Gewicht eintragen. Claude erkennt Steine und andere Nicht-Gold-Teile und schlägt vor, wie viel Gramm du abziehen solltest. Nur ein Richtwert.</p>
@@ -156,11 +177,25 @@ table.an td:first-child{color:var(--mute);width:38%;font-size:14px}
     </details>
   </section>
 
-  <section class="card">
-    <button class="btn main" id="save">Für alle Nutzer speichern</button>
-    <p class="msg" id="saveMsg"></p>
-    <div class="row"><a class="btn" href="./">Zur App</a><span class="sub" id="lastChange" style="margin:0"></span></div>
+  <section class="card" id="sellCard">
+    <h2>5. Verkaufsrechner Schmuck</h2>
+    <p class="sub">Für neuen Schmuck aus deinem Laden: Goldwert + Verarbeitung + Marge + MwSt. Ergibt eine Preisspanne.</p>
+    <div class="chips" id="vtypes" role="group" aria-label="Schmuckart"></div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="vw">Gewicht (g)</label><input id="vw" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
+      <div><label for="vk">Karat</label><select id="vk"><option value="24">24 Karat (999)</option><option value="22">22 Karat (916)</option><option value="21">21 Karat (875)</option><option value="18">18 Karat (750)</option><option value="14" selected>14 Karat (585)</option><option value="8">8 Karat (333)</option></select></div>
+    </div>
+    <div class="vres" id="vres"></div>
+    <table class="vt"><tbody id="vtab"></tbody></table>
+    <details>
+      <summary>Verarbeitung und Margen einstellen</summary>
+      <p>Verarbeitung = Arbeitslohn pro Gramm. Marge = dein Gewinn in Prozent. Die Werte sind Beispiele, trage deine eigenen ein. Sie werden nur auf diesem Gerät gespeichert und nicht veröffentlicht.</p>
+      <div class="scroll"><table class="vset"><thead><tr><th>Art</th><th>Verarb. min €/g</th><th>Verarb. max €/g</th><th>Marge min %</th><th>Marge max %</th></tr></thead><tbody id="vset"></tbody></table></div>
+      <div class="two" style="margin-top:10px"><div><label for="vmw">MwSt (%)</label><input id="vmw" type="number" inputmode="decimal" min="0" step="1"></div><div><label for="vrd">Runden auf (€)</label><select id="vrd"><option value="1">1 €</option><option value="5">5 €</option><option value="10">10 €</option></select></div></div>
+      <div class="row"><button class="btn" id="vreset">Beispielwerte wiederherstellen</button></div>
+    </details>
   </section>
+
 </main>
 
 <script>
@@ -207,6 +242,7 @@ table.an td:first-child{color:var(--mute);width:38%;font-size:14px}
     if (usd && eurRate) { S.gram = usd * eurRate / OZ; $('live').textContent = eur(S.gram); $('srcName').textContent = 'Quelle ' + src; }
     else { $('live').textContent = 'nicht verfügbar'; $('srcName').textContent = ''; }
     preview();
+    vCalc();
   }
 
   async function loadConfig() {
@@ -417,6 +453,63 @@ Antworte auf Deutsch, kurz und praktisch.`;
     try { localStorage.setItem('al-cart', JSON.stringify(cart)); } catch (e) {}
     $('anMsg').className = 'msg ok'; $('anMsg').textContent = '✓ ' + A.net.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' g ' + A.k + ' Karat im Warenkorb der App.';
   });
+
+  // ---------- Verkaufsrechner Schmuck ----------
+  const VPUR = { 24: 0.9999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 8: 0.333 };
+  const VTYPES = [['ring', 'Ringe'], ['hals', 'Halsketten'], ['arm', 'Armketten'], ['reif', 'Armreifen'], ['ohr', 'Ohrringe']];
+  // Beispielwerte: Verarbeitung in € pro Gramm (min/max), Marge in % (min/max)
+  const VDEF = { mwst: 19, round: 5, t: {
+    ring: { vmin: 8, vmax: 15, mmin: 20, mmax: 35 },
+    hals: { vmin: 4, vmax: 8, mmin: 15, mmax: 30 },
+    arm: { vmin: 4, vmax: 8, mmin: 15, mmax: 30 },
+    reif: { vmin: 6, vmax: 12, mmin: 15, mmax: 30 },
+    ohr: { vmin: 10, vmax: 20, mmin: 25, mmax: 40 } } };
+  let V = JSON.parse(JSON.stringify(VDEF));
+  try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; VTYPES.forEach(([k]) => { if (sv.t[k]) V.t[k] = { ...V.t[k], ...sv.t[k] }; }); } } catch (e) {}
+  let vType = 'ring';
+  const vSave = () => { try { localStorage.setItem('al-verkauf', JSON.stringify(V)); } catch (e) {} };
+  const rnd = (x, step) => Math.round(x / step) * step;
+
+  function vBuildSettings() {
+    $('vtypes').innerHTML = VTYPES.map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === vType}">${esc(n)}</button>`).join('');
+    $('vset').innerHTML = VTYPES.map(([k, n]) => `<tr><td>${esc(n)}</td>${['vmin', 'vmax', 'mmin', 'mmax'].map(f => `<td><input data-k="${k}" data-f="${f}" type="number" inputmode="decimal" step="0.5" value="${V.t[k][f]}" aria-label="${esc(n)} ${f}"></td>`).join('')}</tr>`).join('');
+    $('vmw').value = V.mwst; $('vrd').value = String(V.round);
+  }
+
+  function vCalc() {
+    const w = Math.max(0, num('vw') || 0), k = $('vk').value, c = V.t[vType], m = 1 + V.mwst / 100, name = VTYPES.find(x => x[0] === vType)[1];
+    if (!S.gram) { $('vres').textContent = 'Wartet auf den Goldkurs …'; $('vtab').innerHTML = ''; return; }
+    if (!(w > 0)) { $('vres').textContent = 'Bitte das Gewicht eintragen.'; $('vtab').innerHTML = ''; return; }
+    const gold = w * VPUR[k] * S.gram;
+    const lo = { arb: w * c.vmin }, hi = { arb: w * c.vmax };
+    lo.netto0 = gold + lo.arb; hi.netto0 = gold + hi.arb;
+    lo.marge = lo.netto0 * c.mmin / 100; hi.marge = hi.netto0 * c.mmax / 100;
+    lo.netto = lo.netto0 + lo.marge; hi.netto = hi.netto0 + hi.marge;
+    lo.mwst = lo.netto * V.mwst / 100; hi.mwst = hi.netto * V.mwst / 100;
+    lo.brutto = lo.netto * m; hi.brutto = hi.netto * m;
+    const r = V.round, bl = rnd(lo.brutto, r), bh = rnd(hi.brutto, r), mid = rnd((lo.brutto + hi.brutto) / 2, r);
+    $('vres').innerHTML = `<p>${esc(name)} · ${esc(w.toLocaleString('de-DE'))} g · ${esc(k)} Karat · Verkaufspreis inkl. ${esc(V.mwst.toLocaleString('de-DE'))} % MwSt</p>
+      <div class="rng"><span>${esc(eur(bl))}</span> – <span>${esc(eur(bh))}</span></div>
+      <p>Mittelwert: <b>${esc(eur(mid))}</b> · pro Gramm ${esc(eur(lo.brutto / w))} – ${esc(eur(hi.brutto / w))}</p>`;
+    const two = (a, b) => `${eur(a)} – ${eur(b)}`;
+    const rows = [
+      ['Goldwert (' + VPUR[k].toLocaleString('de-DE') + ' × ' + eur(S.gram) + '/g)', eur(gold)],
+      ['Verarbeitung (' + c.vmin.toLocaleString('de-DE') + '–' + c.vmax.toLocaleString('de-DE') + ' €/g)', two(lo.arb, hi.arb)],
+      ['Marge (' + c.mmin.toLocaleString('de-DE') + '–' + c.mmax.toLocaleString('de-DE') + ' %)', two(lo.marge, hi.marge)],
+      ['Netto', two(lo.netto, hi.netto)],
+      ['MwSt ' + V.mwst.toLocaleString('de-DE') + ' %', two(lo.mwst, hi.mwst)]
+    ];
+    $('vtab').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + `<tr class="tot"><td>Verkaufspreis brutto</td><td>${esc(two(lo.brutto, hi.brutto))}</td></tr>`;
+  }
+
+  $('vtypes').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; vType = b.dataset.t; document.querySelectorAll('#vtypes button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === vType)); vCalc(); });
+  $('vset').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; const v = parseFloat(String(i.value).replace(',', '.')); V.t[i.dataset.k][i.dataset.f] = isFinite(v) ? v : 0; vSave(); vCalc(); });
+  $('vmw').addEventListener('input', () => { const v = num('vmw'); V.mwst = isFinite(v) ? v : 0; vSave(); vCalc(); });
+  $('vrd').addEventListener('change', () => { V.round = +$('vrd').value; vSave(); vCalc(); });
+  $('vreset').addEventListener('click', () => { V = JSON.parse(JSON.stringify(VDEF)); vSave(); vBuildSettings(); vCalc(); });
+  ['vw'].forEach(id => $(id).addEventListener('input', vCalc));
+  $('vk').addEventListener('change', vCalc);
+  vBuildSettings();
 
   loadConfig();
   livePrice();
