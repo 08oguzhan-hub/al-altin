@@ -23,8 +23,8 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 96px)}
 .pane[hidden]{display:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(23,18,11,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4vw,8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;border-radius:14px;background:none;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(23,18,11,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(4vw,8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:0 2px;border:0;border-radius:14px;background:none;color:var(--mute);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .tabs button span{font-size:22px;line-height:1;filter:grayscale(1);opacity:.7}
 .tabs button[aria-selected=true]{color:var(--gold);background:rgba(233,185,73,.1)}
 .tabs button[aria-selected=true] span{filter:none;opacity:1}
@@ -80,12 +80,14 @@ table.vt td:first-child{color:var(--mute);font-size:14px}
 table.vt tr.tot td{color:var(--ink);font-weight:700;border-top:2px solid var(--line)}
 .scroll{overflow-x:auto}
 table.vset{min-width:580px}
+table.vset.aset{min-width:0}
 table.vset td{padding:4px}
 .vitem{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
 .vitem:last-child{border-bottom:0}
 .vitem .t{font-weight:600}
 .vitem .p{font:700 19px Outfit,sans-serif;color:var(--gold)}
 .vitem .p span{white-space:nowrap}
+.vitem .p.b,.vres .rng.b{color:var(--buy)}
 .vitem .d{color:var(--mute);font-size:13px}
 .vitem .nt{color:var(--ink);font-size:14px;font-style:italic}
 .vitem .x{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--down);font:600 14px Inter,sans-serif;cursor:pointer;padding:0 12px}
@@ -129,6 +131,39 @@ table.vset input{min-height:42px;padding:6px 8px;text-align:right}
     <p class="sub">Bleiben gespeichert, bis du sie löschst. Nur auf diesem Gerät.</p>
     <div id="vlist"></div>
     <div class="row" id="vlistAct" hidden><button class="btn" id="vclear">Alle löschen</button></div>
+  </section>
+  </div>
+
+  <div class="pane" id="pane-ankauf" role="tabpanel" aria-labelledby="tab-ankauf">
+  <section class="card" id="buyCard">
+    <h2>Ankaufspreise Schmuck</h2>
+    <p class="sub">Was du einem Kunden für sein Gold zahlen kannst: Goldwert minus Marge. Ohne MwSt.</p>
+    <div class="chips" id="atypes" role="group" aria-label="Schmuckart"></div>
+    <div class="two" style="margin-top:12px">
+      <div><label for="aw">Gewicht (g)</label><input id="aw" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
+      <div><label for="ak2">Karat</label><select id="ak2"><option value="24">24 Karat (999)</option><option value="22">22 Karat (916)</option><option value="21">21 Karat (875)</option><option value="18">18 Karat (750)</option><option value="14" selected>14 Karat (585)</option><option value="8">8 Karat (333)</option></select></div>
+    </div>
+    <label for="as" style="margin-top:12px">Abzug für Steine (g, optional)</label>
+    <input id="as" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+    <div class="vres" id="ares"></div>
+    <table class="vt"><tbody id="atab"></tbody></table>
+    <details>
+      <summary>Ankaufs-Margen einstellen</summary>
+      <p>Marge = wie viel Prozent du unter dem reinen Goldwert bleibst. Die Werte sind Beispiele. Sie werden nur auf diesem Gerät gespeichert und nicht veröffentlicht.</p>
+      <table class="vset aset"><thead><tr><th>Art</th><th>Marge min %</th><th>Marge max %</th></tr></thead><tbody id="aset"></tbody></table>
+      <div class="row"><button class="btn" id="areset">Beispielwerte wiederherstellen</button></div>
+    </details>
+    <label for="anote" style="margin-top:12px">Notiz (optional)</label>
+    <input id="anote" type="text" maxlength="80" placeholder="z. B. Kunde, Modell, Stein">
+    <div class="row"><button class="btn main" id="akeep">Merken</button></div>
+    <p class="msg" id="akeepMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="alistCard">
+    <h2>Gemerkte Ankäufe</h2>
+    <p class="sub">Bleiben gespeichert, bis du sie löschst. Nur auf diesem Gerät.</p>
+    <div id="alist"></div>
+    <div class="row" id="alistAct" hidden><button class="btn" id="aclear">Alle löschen</button></div>
   </section>
   </div>
 
@@ -235,6 +270,7 @@ table.vset input{min-height:42px;padding:6px 8px;text-align:right}
 </main>
 <nav class="tabs" role="tablist" aria-label="Bereiche">
   <button role="tab" id="tab-verkauf" data-pane="verkauf"><span aria-hidden="true">🏷️</span>Verkauf</button>
+  <button role="tab" id="tab-ankauf" data-pane="ankauf"><span aria-hidden="true">🤝</span>Ankauf</button>
   <button role="tab" id="tab-preise" data-pane="preise"><span aria-hidden="true">📈</span>Preise</button>
   <button role="tab" id="tab-foto" data-pane="foto"><span aria-hidden="true">📷</span>Foto</button>
   <button role="tab" id="tab-zugang" data-pane="zugang"><span aria-hidden="true">🔑</span>Zugang</button>
@@ -284,7 +320,7 @@ table.vset input{min-height:42px;padding:6px 8px;text-align:right}
     if (usd && eurRate) { S.gram = usd * eurRate / OZ; $('live').textContent = eur(S.gram); $('srcName').textContent = 'Quelle ' + src; }
     else { $('live').textContent = 'nicht verfügbar'; $('srcName').textContent = ''; }
     preview();
-    vCalc();
+    vCalc(); aCalc();
   }
 
   async function loadConfig() {
@@ -505,9 +541,10 @@ Antworte auf Deutsch, kurz und praktisch.`;
     hals: { vmin: 4, vmax: 8, mmin: 5, mmax: 20, mw: true },
     arm: { vmin: 4, vmax: 8, mmin: 5, mmax: 20, mw: true },
     reif: { vmin: 6, vmax: 12, mmin: 5, mmax: 20, mw: false },
-    ohr: { vmin: 10, vmax: 20, mmin: 5, mmax: 20, mw: true } } };
+    ohr: { vmin: 10, vmax: 20, mmin: 5, mmax: 20, mw: true } },
+    a: { ring: { mmin: 5, mmax: 20 }, hals: { mmin: 5, mmax: 20 }, arm: { mmin: 5, mmax: 20 }, reif: { mmin: 5, mmax: 20 }, ohr: { mmin: 5, mmax: 20 } } };
   let V = JSON.parse(JSON.stringify(VDEF));
-  try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; const keepM = sv.mv === VDEF.mv; VTYPES.forEach(([k]) => { if (sv.t[k]) { V.t[k] = { ...V.t[k], ...sv.t[k] }; if (!keepM) { V.t[k].mmin = VDEF.t[k].mmin; V.t[k].mmax = VDEF.t[k].mmax; } } }); V.mv = VDEF.mv; } } catch (e) {}
+  try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; const keepM = sv.mv === VDEF.mv; VTYPES.forEach(([k]) => { if (sv.t[k]) { V.t[k] = { ...V.t[k], ...sv.t[k] }; if (!keepM) { V.t[k].mmin = VDEF.t[k].mmin; V.t[k].mmax = VDEF.t[k].mmax; } } }); V.mv = VDEF.mv; if (sv.a) VTYPES.forEach(([k]) => { if (sv.a[k]) V.a[k] = { ...V.a[k], ...sv.a[k] }; }); } } catch (e) {}
   let vType = 'ring';
   const vSave = () => { try { localStorage.setItem('al-verkauf', JSON.stringify(V)); } catch (e) {} };
   const rnd = (x, step) => Math.round(x / step) * step;
@@ -536,31 +573,37 @@ Antworte auf Deutsch, kurz und praktisch.`;
   let VL = [];
   try { VL = JSON.parse(localStorage.getItem('al-vlist')) || []; if (!Array.isArray(VL)) VL = []; } catch (e) { VL = []; }
   const vlSave = () => { try { localStorage.setItem('al-vlist', JSON.stringify(VL)); return true; } catch (e) { return false; } };
+  function itemHtml(it, i) {
+    const name = (VTYPES.find(x => x[0] === it.t) || [, it.t])[1], buy = it.kind === 'a';
+    const d = new Date(it.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    let now = '';
+    if (S.gram && VPUR[it.k] && (buy ? V.a[it.t] : V.t[it.t])) { const c = buy ? aCompute(it.t, it.w, it.k, it.st || 0) : vCompute(it.t, it.w, it.k); if (c.bl !== it.bl || c.bh !== it.bh) now = `<div class="d">Heute: ${esc(eur(c.bl))} – ${esc(eur(c.bh))}</div>`; }
+    const extra = buy ? (it.st ? 'Steine −' + Number(it.st).toLocaleString('de-DE') + ' g · ' : '') : (it.mw ? 'inkl. MwSt · ' : 'ohne MwSt · ');
+    return `<div class="vitem"><div><div class="t">${esc(name)} · ${esc(Number(it.w).toLocaleString('de-DE'))} g · ${esc(it.k)} Karat</div>
+      <div class="p${buy ? ' b' : ''}"><span>${esc(eur(it.bl))}</span> – <span>${esc(eur(it.bh))}</span></div>
+      ${it.note ? `<div class="nt">${esc(it.note)}</div>` : ''}
+      <div class="d">Mittelwert ${esc(eur(it.mid))} · ${esc(extra)}${esc(d)} · Goldkurs ${esc(eur(it.gram))}/g</div>${now}</div>
+      <button class="x" data-i="${i}" aria-label="Löschen: ${esc(name)} ${esc(it.w)} g">Löschen</button></div>`;
+  }
   function vRenderList() {
-    $('vlistAct').hidden = VL.length < 2;
-    if (!VL.length) { $('vlist').innerHTML = '<p class="sub" style="margin:0">Noch nichts gemerkt. Oben rechnen und auf „Merken“ tippen.</p>'; return; }
-    $('vlist').innerHTML = VL.map((it, i) => {
-      const name = (VTYPES.find(x => x[0] === it.t) || [, it.t])[1];
-      const d = new Date(it.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      let now = '';
-      if (S.gram && V.t[it.t] && VPUR[it.k]) { const c = vCompute(it.t, it.w, it.k); if (c.bl !== it.bl || c.bh !== it.bh) now = `<div class="d">Heute: ${esc(eur(c.bl))} – ${esc(eur(c.bh))}</div>`; }
-      return `<div class="vitem"><div><div class="t">${esc(name)} · ${esc(Number(it.w).toLocaleString('de-DE'))} g · ${esc(it.k)} Karat</div>
-        <div class="p"><span>${esc(eur(it.bl))}</span> – <span>${esc(eur(it.bh))}</span></div>
-        ${it.note ? `<div class="nt">${esc(it.note)}</div>` : ''}
-        <div class="d">Mittelwert ${esc(eur(it.mid))} · ${it.mw ? 'inkl. MwSt' : 'ohne MwSt'} · ${esc(d)} · Goldkurs ${esc(eur(it.gram))}/g</div>${now}</div>
-        <button class="x" data-i="${i}" aria-label="Löschen: ${esc(name)} ${esc(it.w)} g">Löschen</button></div>`;
-    }).join('');
+    [['vlist', 'vlistAct', it => it.kind !== 'a'], ['alist', 'alistAct', it => it.kind === 'a']].forEach(([box, act, f]) => {
+      const items = VL.map((it, i) => [it, i]).filter(([it]) => f(it));
+      $(act).hidden = items.length < 2;
+      $(box).innerHTML = items.length ? items.map(([it, i]) => itemHtml(it, i)).join('') : '<p class="sub" style="margin:0">Noch nichts gemerkt. Oben rechnen und auf „Merken“ tippen.</p>';
+    });
   }
   $('vkeep').addEventListener('click', () => {
     const m = $('vkeepMsg');
     if (!vLast) { m.className = 'msg bad'; m.textContent = 'Erst Gewicht eintragen und Goldkurs abwarten.'; return; }
     VL.unshift({ ...vLast, note: $('vnote').value.trim().slice(0, 80), at: Date.now() });
     if (!vlSave()) { VL.shift(); m.className = 'msg bad'; m.textContent = 'Speichern nicht möglich.'; return; }
-    $('vnote').value = ''; m.className = 'msg ok'; m.textContent = '✓ Gemerkt (' + VL.length + ' gespeichert, siehe unten).';
+    $('vnote').value = ''; m.className = 'msg ok'; m.textContent = '✓ Gemerkt (' + VL.filter(it => it.kind !== 'a').length + ' gespeichert, siehe unten).';
     vRenderList();
   });
-  $('vlist').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; VL.splice(+b.dataset.i, 1); vlSave(); vRenderList(); });
-  $('vclear').addEventListener('click', () => { if (!confirm('Alle ' + VL.length + ' gemerkten Berechnungen löschen?')) return; VL = []; vlSave(); vRenderList(); });
+  ['vlist', 'alist'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; VL.splice(+b.dataset.i, 1); vlSave(); vRenderList(); }));
+  const clearKind = buy => { const n = VL.filter(it => (it.kind === 'a') === buy).length; if (!confirm('Alle ' + n + ' gemerkten ' + (buy ? 'Ankäufe' : 'Verkaufsberechnungen') + ' löschen?')) return; VL = VL.filter(it => (it.kind === 'a') !== buy); vlSave(); vRenderList(); };
+  $('vclear').addEventListener('click', () => clearKind(false));
+  $('aclear').addEventListener('click', () => clearKind(true));
 
   function vCalc() {
     vRenderList();
@@ -588,10 +631,56 @@ Antworte auf Deutsch, kurz und praktisch.`;
   $('vset').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; if (i.type === 'checkbox') { V.t[i.dataset.k].mw = i.checked; vSave(); vCalc(); return; } const v = parseFloat(String(i.value).replace(',', '.')); V.t[i.dataset.k][i.dataset.f] = isFinite(v) ? v : 0; vSave(); vCalc(); });
   $('vmw').addEventListener('input', () => { const v = num('vmw'); V.mwst = isFinite(v) ? v : 0; vSave(); vCalc(); });
   $('vrd').addEventListener('change', () => { V.round = +$('vrd').value; vSave(); vCalc(); });
-  $('vreset').addEventListener('click', () => { V = JSON.parse(JSON.stringify(VDEF)); vSave(); vBuildSettings(); vCalc(); });
+  $('vreset').addEventListener('click', () => { const keepA = V.a; V = JSON.parse(JSON.stringify(VDEF)); V.a = keepA; vSave(); vBuildSettings(); vCalc(); });
   ['vw'].forEach(id => $(id).addEventListener('input', vCalc));
   $('vk').addEventListener('change', vCalc);
   vBuildSettings();
+
+  // Ankauf
+  let aType = 'ring', aLast = null;
+  function aCompute(t, w, k, st) {
+    const c = V.a[t], net = Math.max(0, w - st), gold = net * VPUR[k] * S.gram, r = V.round;
+    const hi = gold * (1 - c.mmin / 100), lo = gold * (1 - c.mmax / 100);
+    return { net, gold, lo, hi, bl: Math.max(0, rnd(lo, r)), bh: Math.max(0, rnd(hi, r)), mid: Math.max(0, rnd((lo + hi) / 2, r)) };
+  }
+  function aBuild() {
+    $('atypes').innerHTML = VTYPES.map(([k, n]) => `<button data-t="${k}" aria-pressed="${k === aType}">${esc(n)}</button>`).join('');
+    $('aset').innerHTML = VTYPES.map(([k, n]) => `<tr><td>${esc(n)}</td>${['mmin', 'mmax'].map(f => `<td><input data-k="${k}" data-f="${f}" type="number" inputmode="decimal" step="0.5" value="${V.a[k][f]}" aria-label="${esc(n)} Ankauf ${f}"></td>`).join('')}</tr>`).join('');
+  }
+  function aCalc() {
+    aLast = null;
+    const w = Math.max(0, num('aw') || 0), k = $('ak2').value, st = Math.max(0, num('as') || 0), c = V.a[aType], name = VTYPES.find(x => x[0] === aType)[1];
+    if (!S.gram) { $('ares').textContent = 'Wartet auf den Goldkurs …'; $('atab').innerHTML = ''; return; }
+    if (!(w > 0)) { $('ares').textContent = 'Bitte das Gewicht eintragen.'; $('atab').innerHTML = ''; return; }
+    if (st >= w) { $('ares').textContent = 'Der Abzug für Steine ist größer als das Gewicht.'; $('atab').innerHTML = ''; return; }
+    const r = aCompute(aType, w, k, st);
+    aLast = { kind: 'a', t: aType, w, k, st, bl: r.bl, bh: r.bh, mid: r.mid, gram: S.gram };
+    const app = Math.max(0, r.gold - (num('kb') || 0) * r.net);
+    $('ares').innerHTML = `<p>${esc(name)} · ${esc(w.toLocaleString('de-DE'))} g${st ? ' (Gold ' + esc(r.net.toLocaleString('de-DE')) + ' g)' : ''} · ${esc(k)} Karat · Ankaufspreis</p>
+      <div class="rng b"><span>${esc(eur(r.bl))}</span> – <span>${esc(eur(r.bh))}</span></div>
+      <p>Mittelwert: <b>${esc(eur(r.mid))}</b> · pro Gramm Gold ${esc(eur(r.lo / r.net))} – ${esc(eur(r.hi / r.net))}</p>`;
+    const two = (a, b) => `${eur(a)} – ${eur(b)}`;
+    const rows = [
+      ['Goldwert (' + r.net.toLocaleString('de-DE') + ' g × ' + VPUR[k].toLocaleString('de-DE') + ' × ' + eur(S.gram) + '/g)', eur(r.gold)],
+      ['Marge (' + c.mmin.toLocaleString('de-DE') + '–' + c.mmax.toLocaleString('de-DE') + ' %)', '− ' + two(r.gold - r.hi, r.gold - r.lo)],
+      ['Zum Vergleich: Preis laut App (Goldwert − ' + (num('kb') || 0).toLocaleString('de-DE') + ' €/g)', eur(app)]
+    ];
+    $('atab').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('') + `<tr class="tot"><td>Ankaufspreis</td><td>${esc(two(r.lo, r.hi))}</td></tr>`;
+  }
+  $('atypes').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; aType = b.dataset.t; document.querySelectorAll('#atypes button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === aType)); aCalc(); });
+  $('aset').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return; const v = parseFloat(String(i.value).replace(',', '.')); V.a[i.dataset.k][i.dataset.f] = isFinite(v) ? v : 0; vSave(); aCalc(); vRenderList(); });
+  $('areset').addEventListener('click', () => { V.a = JSON.parse(JSON.stringify(VDEF.a)); vSave(); aBuild(); aCalc(); vRenderList(); });
+  ['aw', 'as', 'kb'].forEach(id => $(id).addEventListener('input', aCalc));
+  $('ak2').addEventListener('change', aCalc);
+  $('akeep').addEventListener('click', () => {
+    const m = $('akeepMsg');
+    if (!aLast) { m.className = 'msg bad'; m.textContent = 'Erst Gewicht eintragen und Goldkurs abwarten.'; return; }
+    VL.unshift({ ...aLast, note: $('anote').value.trim().slice(0, 80), at: Date.now() });
+    if (!vlSave()) { VL.shift(); m.className = 'msg bad'; m.textContent = 'Speichern nicht möglich.'; return; }
+    $('anote').value = ''; m.className = 'msg ok'; m.textContent = '✓ Gemerkt (' + VL.filter(it => it.kind === 'a').length + ' gespeichert, siehe unten).';
+    vRenderList();
+  });
+  aBuild();
 
   loadConfig();
   livePrice();
