@@ -104,6 +104,8 @@ input,select{width:100%;font:16px Inter,sans-serif;min-height:48px;padding:8px 1
 .srct td.num{font-size:16px}
 .warn{display:none;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:#3a2c0c;border:1px solid var(--gold);font-size:14px}
 .warn.show{display:block}
+.hint{display:flex;gap:8px;align-items:flex-start;color:var(--mute);font-size:14px;margin:16px 4px 0}
+.hint::before{content:"i";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mute);font:700 12px Inter,sans-serif;margin-top:1px}
 .note{color:var(--mute);font-size:13px;margin:22px 4px 0}
 .note a{color:inherit}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
@@ -159,22 +161,23 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
     <div class="card">
       <h2 data-i="karatT"></h2>
-      <p class="sub"><span data-i="karatS"></span> · <span id="pctKarat"></span></p>
+      <p class="sub" data-i="karatS"></p>
       <table><thead><tr><th data-i="ayar"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="karat"></tbody></table>
     </div>
 
     <div class="row2">
       <div class="card">
         <h2>Cumhuriyet Altını</h2>
-        <p class="sub"><span data-i="coinS"></span> · <span id="pctCum"></span></p>
+        <p class="sub"><span data-i="coinS"></span></p>
         <table><thead><tr><th data-i="coin"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="cum"></tbody></table>
       </div>
       <div class="card">
         <h2>Reşat Altını</h2>
-        <p class="sub"><span data-i="coinS"></span> · <span id="pctRes"></span></p>
+        <p class="sub"><span data-i="coinS"></span></p>
         <table><thead><tr><th data-i="coin"></th><th class="buy" data-i="buy"></th><th class="sell" data-i="sell"></th></tr></thead><tbody id="res"></tbody></table>
       </div>
     </div>
+    <p class="hint" data-i="hint"></p>
   </section>
 
   <!-- RECHNER -->
@@ -227,14 +230,14 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <script>
 {
-  const APP_VERSION = '1.3';
+  const APP_VERSION = '1.4';
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const T = {
-    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Schmuck nach Gramm oder Münzen nach Stück berechnen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', spans: 'Spannen in %', spansS: 'Abweichung vom reinen Goldwert für Ankauf und Verkauf. Beispielwerte, trage deine eigenen ein. Gespeichert auf diesem Gerät.', reset: 'Beispielwerte wiederherstellen', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm' },
-    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Takıyı gram, altın parayı adet olarak hesaplayın.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', spans: 'Fark oranları (%)', spansS: 'Saf altın değerine göre alış ve satış farkı. Örnek değerlerdir, kendi oranlarınızı girin. Bu cihazda kaydedilir.', reset: 'Örnek değerlere dön', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram' }
+    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Schmuck nach Gramm oder Münzen nach Stück berechnen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', spans: 'Spannen in %', spansS: 'Abweichung vom reinen Goldwert für Ankauf und Verkauf. Beispielwerte, trage deine eigenen ein. Gespeichert auf diesem Gerät.', reset: 'Beispielwerte wiederherstellen', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm', hint: 'Alle Ankaufs- und Verkaufspreise sind unverbindliche Richtwerte. Die tatsächlichen Preise beim Händler können abweichen.' },
+    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Takıyı gram, altın parayı adet olarak hesaplayın.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', spans: 'Fark oranları (%)', spansS: 'Saf altın değerine göre alış ve satış farkı. Örnek değerlerdir, kendi oranlarınızı girin. Bu cihazda kaydedilir.', reset: 'Örnek değerlere dön', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram', hint: 'Tüm alış ve satış fiyatları bağlayıcı olmayan tahmini değerlerdir. Kuyumcudaki gerçek fiyatlar farklı olabilir.' }
   };
 
   const KARAT = [
@@ -374,8 +377,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('dot').classList.toggle('off', !S.ok && S.usd !== null);
     $('liveTxt').textContent = S.ok || S.usd === null ? t('live') + ' · ' + new Date().toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : t('offline');
     renderSources();
-    const pct = g => { const f = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString(loc()) + ' %'; return t('buy') + ' ' + f(S.m[g].b) + ' / ' + t('sell') + ' ' + f(S.m[g].s); };
-    $('pctKarat').textContent = pct('karat'); $('pctCum').textContent = pct('cum'); $('pctRes').textContent = pct('res');
     if (S.usd === null) return;
     if (!S.rates[S.cur]) S.cur = 'USD';
     const dir = fresh && S.prev !== null ? Math.sign(S.usd - S.prev) : 0;
