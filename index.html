@@ -209,21 +209,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
         <div class="seg" id="curSeg2" role="group"><button data-c="EUR">EUR</button><button data-c="TRY">TRY</button><button data-c="USD">USD</button></div></div>
     </div>
     <div class="card">
-      <h2 data-i="myT"></h2>
-      <p class="sub" data-i="myS"></p>
-      <div class="calc">
-        <div><label for="myB" data-i="buy"></label><input id="myB" type="number" inputmode="decimal" min="0" step="1" value="170"></div>
-        <div><label for="myS" data-i="sell"></label><input id="myS" type="number" inputmode="decimal" min="0" step="1" value="195"></div>
-      </div>
-      <div class="actions"><button class="btn wa" id="myApply" data-i="apply"></button></div>
-    </div>
-    <div class="card">
-      <h2 data-i="spans"></h2>
-      <p class="sub" data-i="spansS"></p>
-      <div class="set" id="set"></div>
-      <div class="actions"><button class="btn" id="resetm" data-i="reset"></button></div>
-    </div>
-    <div class="card">
       <h2 data-i="srcT"></h2>
       <p class="sub" data-i="srcS"></p>
       <table class="srct"><thead><tr><th data-i="src"></th><th data-i="srcCol"></th><th></th></tr></thead><tbody id="srcList"></tbody></table>
@@ -241,14 +226,14 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <script>
 {
-  const APP_VERSION = '1.5';
+  const APP_VERSION = '1.6';
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const T = {
-    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Schmuck nach Gramm oder Münzen nach Stück berechnen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', spans: 'Spannen in %', spansS: 'Abweichung vom reinen Goldwert für Ankauf und Verkauf. Beispielwerte, trage deine eigenen ein. Gespeichert auf diesem Gerät.', reset: 'Beispielwerte wiederherstellen', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm', hint: 'Alle Ankaufs- und Verkaufspreise sind unverbindliche Richtwerte. Die tatsächlichen Preise beim Händler können abweichen.', myT: 'Mein Çeyrek-Preis', myS: 'Trage ein, was ein Cumhuriyet Çeyrek beim aktuellen Kurs kosten soll. Daraus berechnet die App die Preise für alle Münzen (Yarım, Tam, Reşat) und passt sie automatisch an den Goldkurs an.', apply: 'Für alle Münzen übernehmen', applied: 'Münzpreise angepasst' },
-    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Takıyı gram, altın parayı adet olarak hesaplayın.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', spans: 'Fark oranları (%)', spansS: 'Saf altın değerine göre alış ve satış farkı. Örnek değerlerdir, kendi oranlarınızı girin. Bu cihazda kaydedilir.', reset: 'Örnek değerlere dön', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram', hint: 'Tüm alış ve satış fiyatları bağlayıcı olmayan tahmini değerlerdir. Kuyumcudaki gerçek fiyatlar farklı olabilir.', myT: 'Çeyrek fiyatım', myS: 'Cumhuriyet çeyreğin güncel kurda ne kadar olması gerektiğini girin. Uygulama tüm altın paraların (yarım, tam, Reşat) fiyatlarını buna göre hesaplar ve altın kuruna göre otomatik günceller.', apply: 'Tüm altın paralara uygula', applied: 'Altın para fiyatları güncellendi' }
+    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Schmuck nach Gramm oder Münzen nach Stück berechnen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm', hint: 'Alle Ankaufs- und Verkaufspreise sind unverbindliche Richtwerte. Die tatsächlichen Preise beim Händler können abweichen.' },
+    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Takıyı gram, altın parayı adet olarak hesaplayın.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram', hint: 'Tüm alış ve satış fiyatları bağlayıcı olmayan tahmini değerlerdir. Kuyumcudaki gerçek fiyatlar farklı olabilir.' }
   };
 
   const KARAT = [
@@ -262,9 +247,8 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   const RES = [{ id: 'rq', n: 'Reşat Çeyrek', s: 'q', w: 1.804, r: 11 }, { id: 'rh', n: 'Reşat Yarım', s: 'h', w: 3.608, r: 14 }, { id: 'rf', n: 'Reşat Tam', s: 'f', w: 7.216, r: 17 }];
   const GROUPS = [['karat', 'gKarat'], ['cum', 'gCum'], ['res', 'gRes']];
   const DEF = { karat: { b: -2, s: 4 }, cum: { b: -5, s: 5 }, res: { b: -5, s: 5 } };
-  // Regel von Oğuzhan: am 06.12.2026 kostet ein Cumhuriyet Çeyrek 170 € (Ankauf) / 195 € (Verkauf).
-  // Daraus wird die Spanne für alle Münzen berechnet; danach bewegen sich die Preise mit dem Goldkurs.
-  const RULE = { date: '2026-12-06', buy: 170, sell: 195, cur: 'EUR' };
+  // Preise legt nur der Admin fest: config.json im GitHub-Projekt (admin.html schreibt sie).
+  const CONFIG_URLS = ['https://raw.githubusercontent.com/08oguzhan-hub/al-altin/main/config.json', 'config.json'];
   const CEYREK_FINE = 1.754 * 0.9166;
 
   const S = { usd: null, prev: null, rates: { USD: 1 }, cur: 'EUR', lang: 'de', view: 'v-prices', updated: null, ok: false, m: JSON.parse(JSON.stringify(DEF)), hist: [] };
@@ -273,8 +257,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   S.cur = read('cur') || 'EUR';
   S.lang = read('lang') || ((navigator.language || '').startsWith('tr') ? 'tr' : 'de');
   S.view = read('view') || 'v-prices';
-  const sm = read('m3'); if (sm) GROUPS.forEach(([k]) => { if (sm[k]) S.m[k] = { b: +sm[k].b || 0, s: +sm[k].s || 0 }; });
-  S.calDone = !!read('cal3');
   const sh = read('hist'); if (Array.isArray(sh)) S.hist = sh.filter(x => x && isFinite(x.t) && isFinite(x.p));
 
   const t = k => T[S.lang][k] ?? k;
@@ -339,28 +321,42 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     const v = CEYREK_FINE * gramPrice;
     return { b: (buy / v - 1) * 100, s: (sell / v - 1) * 100 };
   }
-  function applyCoinMargins(m) {
-    S.m.cum = { ...m }; S.m.res = { ...m };
-    store('m3', S.m); buildSettings();
-  }
-  // Einmalig: Kurs vom Stichtag holen und die Regel in Prozent umrechnen
-  async function calibrate() {
-    if (S.calDone) return;
+  const okM = m => m && isFinite(m.b) && isFinite(m.s);
+  // Çeyrek-Preise vom Stichtag in Prozent umrechnen (Ergebnis wird je Regel zwischengespeichert)
+  async function marginsFromRule(c, date) {
+    const key = JSON.stringify([c.ankauf, c.verkauf, date]), cached = read('calib');
+    if (cached && cached.key === key && okM(cached.m)) return cached.m;
     let eurGram = null;
-    try {
-      const j = await getJSON(['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + RULE.date + '/v1/currencies/xau.json', 'https://' + RULE.date + '.currency-api.pages.dev/v1/currencies/xau.json']);
+    if (date) try {
+      const j = await getJSON(['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + date + '/v1/currencies/xau.json', 'https://' + date + '.currency-api.pages.dev/v1/currencies/xau.json']);
       if (+j.xau.eur > 500) eurGram = +j.xau.eur / OZ;
     } catch (e) {}
-    if (!eurGram && S.usd !== null && S.rates.EUR) eurGram = S.usd * S.rates.EUR / OZ; // Ersatz: aktueller Kurs
-    if (!eurGram) return;
-    const m = marginsFromCeyrek(RULE.buy, RULE.sell, eurGram);
-    DEF.cum = { ...m }; DEF.res = { ...m };
-    store('ruleM', m);
-    applyCoinMargins(m);
-    S.calDone = true; store('cal3', true);
+    if (!eurGram && S.usd !== null && S.rates.EUR) eurGram = S.usd * S.rates.EUR / OZ;
+    if (!eurGram) return null;
+    const m = marginsFromCeyrek(+c.ankauf, +c.verkauf, eurGram);
+    store('calib', { key, m });
+    return m;
+  }
+  async function applyConfig(cfg) {
+    if (!cfg) return;
+    if (cfg.karat && isFinite(cfg.karat.ankauf) && isFinite(cfg.karat.verkauf)) S.m.karat = { b: +cfg.karat.ankauf, s: +cfg.karat.verkauf };
+    let m = cfg.margins && okM(cfg.margins.cum) ? cfg.margins : null;
+    if (m) { S.m.cum = { b: +m.cum.b, s: +m.cum.s }; S.m.res = okM(m.res) ? { b: +m.res.b, s: +m.res.s } : { ...S.m.cum }; }
+    else if (cfg.ceyrek && +cfg.ceyrek.ankauf > 0 && +cfg.ceyrek.verkauf > 0) {
+      const r = await marginsFromRule(cfg.ceyrek, cfg.stichtag);
+      if (r) { S.m.cum = { ...r }; S.m.res = { ...r }; } else S.cfgPending = true;
+    }
+  }
+  let lastCfg = 0;
+  async function loadConfig() {
+    lastCfg = Date.now();
+    let cfg = null;
+    for (const u of CONFIG_URLS) { try { cfg = await getJSON([u + '?t=' + Date.now()]); break; } catch (e) {} }
+    if (cfg) store('cfg', cfg); else cfg = read('cfg');
+    S.cfgPending = false;
+    await applyConfig(cfg);
     render(false);
   }
-  const rm = read('ruleM'); if (rm && isFinite(rm.b) && isFinite(rm.s)) { DEF.cum = { ...rm }; DEF.res = { ...rm }; }
 
   let lastDaily = 0;
   async function load() {
@@ -386,7 +382,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     }
     $('reload').disabled = false;
     render(true);
-    if (!S.calDone) calibrate();
+    if (S.cfgPending || Date.now() - lastCfg > 5 * 60e3) loadConfig();
   }
 
   function renderSources() {
@@ -414,7 +410,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
       + `<optgroup label="${esc(t('gCum'))}">${CUM.map(c => `<option value="${c.id}">${c.n}</option>`).join('')}</optgroup>`
       + `<optgroup label="${esc(t('gRes'))}">${RES.map(c => `<option value="${c.id}">${c.n}</option>`).join('')}</optgroup>`;
     $('ck').value = sel;
-    buildSettings();
   }
 
   function render(fresh) {
@@ -444,10 +439,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     } else { chg.className = 'chg flat'; chg.textContent = '● ' + t('live'); }
 
     $('karat').innerHTML = KARAT.map(k => row(`<div class="cell"><span class="k" style="background:${k.c}">${k.a}</span><div><span class="n">${k.a} ${esc(t('karat'))}</span><span class="d">${k.d}</span></div></div>`, g * k.p, 'karat', dir)).join('');
-    if (document.activeElement !== $('myB') && document.activeElement !== $('myS')) {
-      const cv = CEYREK_FINE * g, [cb, cs] = bs(cv, 'cum');
-      $('myB').value = Math.round(cb); $('myS').value = Math.round(cs);
-    }
     $('cum').innerHTML = CUM.map(c => row(coinLeft(c), c.w * P22 * g, 'cum', dir)).join('');
     $('res').innerHTML = RES.map(c => row(coinLeft(c), c.w * P22 * g, 'res', dir)).join('');
     drawSpark();
@@ -485,17 +476,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
     $('worked').textContent = `${k ? q.toLocaleString(loc()) + ' g ' + k.a + ' ' + t('karat') : q.toLocaleString(loc()) + ' × ' + c.n} = ${fine.toLocaleString(loc(), { maximumFractionDigits: 3 })} ${t('fine')} × ${fmt(g)}`;
   }
 
-  function buildSettings() {
-    $('set').innerHTML = `<span class="h lab"></span><span class="h">${esc(t('buy'))} %</span><span class="h">${esc(t('sell'))} %</span>` +
-      GROUPS.map(([k, n]) => `<span class="lab">${esc(t(n))}</span>
-        <input id="m-${k}-b" type="number" step="0.5" inputmode="decimal" aria-label="${esc(t(n) + ' ' + t('buy'))} %" value="${Math.round(S.m[k].b * 100) / 100}">
-        <input id="m-${k}-s" type="number" step="0.5" inputmode="decimal" aria-label="${esc(t(n) + ' ' + t('sell'))} %" value="${Math.round(S.m[k].s * 100) / 100}">`).join('');
-    GROUPS.forEach(([k]) => ['b', 's'].forEach(x => $(`m-${k}-${x}`).addEventListener('input', e => {
-      const v = parseFloat(String(e.target.value).replace(',', '.'));
-      S.m[k][x] = isFinite(v) ? v : 0; store('m3', S.m); render(false);
-    })));
-  }
-
   function show(v) {
     S.view = v; store('view', v);
     document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== v; });
@@ -527,14 +507,6 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   $('ck').addEventListener('change', () => { const k = KARAT.some(x => x.id === $('ck').value); $('cq').value = k ? 10 : 1; calc(); });
   $('reload').addEventListener('click', load);
   $('share').addEventListener('click', share);
-  $('myApply').addEventListener('click', () => {
-    const b = parseFloat(String($('myB').value).replace(',', '.')), s2 = parseFloat(String($('myS').value).replace(',', '.'));
-    if (S.usd === null || !(b > 0) || !(s2 > 0)) return;
-    applyCoinMargins(marginsFromCeyrek(b, s2, gram()));
-    S.calDone = true; store('cal3', true);
-    render(false); toast(t('applied'));
-  });
-  $('resetm').addEventListener('click', () => { S.m = JSON.parse(JSON.stringify(DEF)); store('m3', S.m); buildSettings(); render(false); });
 
   // Neue Version auf dem Server? Dann einmal neu laden.
   async function checkUpdate() {
@@ -555,6 +527,7 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   applyLang();
   $('ck').value = 'k22';
   show(S.view);
+  applyConfig(read('cfg'));
   render(false);
   load();
   setInterval(load, 60000);
