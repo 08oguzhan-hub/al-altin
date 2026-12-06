@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Goldbach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Goldbach Areal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  freundlicher Wegweiser über das Goldbach Areal: was gibt es heute, was kostet es
+   IDEA   ein Marktplatz in der Hosentasche: jede Marke hat ihr eigenes Feld in ihrer Farbe
+   COLOUR Creme #f6f1e8, Tinte #1d1a16, Gold #b8862b; jede Marke bringt ihre eigene Farbe mit
+   TYPE   Fraunces (Titel) + Inter (Text, Preise)
+   LAYOUT Kopfzeile, eine Spalte bis 760px, Menü unten wie in einer App */
+:root{--bg:#f6f1e8;--ink:#1d1a16;--mute:#6f675c;--panel:#fffdf9;--line:#e6ddcf;--gold:#b8862b;--goldink:#fff;--ok:#2e7d32;--bad:#b3261e;--brand:#b8862b;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0;line-height:1.15}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;padding:calc(var(--st) + 10px) 16px 10px;background:#14110d;color:#f6f1e8}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:38px;height:38px;border-radius:10px;flex:none}
+.top h1{font-size:21px}
+.top h1 span{color:#e2b85c}
+.top small{display:block;font-size:12px;color:#bfb4a3;font-family:Inter,sans-serif}
+.seg{margin-left:auto;display:flex;background:#ffffff14;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;min-width:42px;min-height:34px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;color:#f6f1e8}
+.seg button[aria-pressed=true]{background:#e2b85c;color:#14110d}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--sb) + 150px)}
+.view[hidden]{display:none}
+.tbl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#e8f3e8;border:1px solid #b9dcb9;margin-bottom:14px;font-size:15px}
+.tbl b{font-weight:700}
+.tbl svg{width:24px;height:24px;flex:none;color:var(--ok)}
+.tbl button{margin-left:auto}
+.hello h2{font-size:28px}
+.hello p{margin:4px 0 0;color:var(--mute)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 10px}
+.sec h2{font-size:22px}
+.sec a{font-size:14px;font-weight:600;color:var(--gold);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;gap:6px;min-height:128px;padding:14px;border-radius:20px;border:0;text-align:left;cursor:pointer;color:#fff;background:var(--c);box-shadow:0 10px 24px -16px var(--c);overflow:hidden;text-decoration:none}
+.tile::after{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:#ffffff1f}
+.tile .em{font-size:30px;line-height:1}
+.tile b{font-family:Fraunces,serif;font-size:17px;line-height:1.15}
+.tile small{font-size:12.5px;opacity:.9;margin-top:auto}
+.tile .tag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;background:#fff;color:var(--c);border-radius:999px;padding:2px 8px}
+.offers{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.offers::-webkit-scrollbar{display:none}
+.offer{flex:0 0 min(78%,300px);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;padding:14px;cursor:pointer;text-align:left}
+.offer .who{font-size:12px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.offer h3{font-size:18px;margin:4px 0 2px}
+.offer p{margin:0;color:var(--mute);font-size:14px}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.price b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.price s{color:var(--mute);font-size:14px}
+.until{font-size:12px;color:var(--mute);margin-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.news{display:grid;gap:10px}
+.news article{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer}
+.news .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.news h3{font-size:17px}
+.news p{margin:2px 0 0;font-size:14.5px;color:var(--mute)}
+.news .meta{font-size:12px;color:var(--c);font-weight:700}
+.bhead{margin:-16px -16px 0;padding:20px 16px 18px;background:var(--brand);color:#fff;position:relative;overflow:hidden}
+.bhead::after{content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:#ffffff1a}
+.bhead .back{display:inline-flex;align-items:center;gap:4px;border:0;background:#0003;color:#fff;border-radius:999px;padding:6px 12px 6px 8px;font-size:14px;cursor:pointer}
+.bhead .row{display:flex;align-items:center;gap:14px;margin-top:14px}
+.bhead .em{font-size:44px;line-height:1}
+.bhead h2{font-size:27px}
+.bhead p{margin:2px 0 0;opacity:.9;font-size:14px}
+.follow{position:absolute;right:16px;top:20px;z-index:1;display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff66;background:#0002;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.follow[aria-pressed=true]{background:#fff;color:var(--brand)}
+.follow svg{width:16px;height:16px}
+.btabs{position:sticky;top:calc(var(--st) + 58px);z-index:5;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:10px 16px;background:var(--bg);scrollbar-width:none}
+.btabs::-webkit-scrollbar{display:none}
+.btabs button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fbf3e2;border:1px solid #ecd9ae;font-size:14px;margin:4px 0 12px}
+.note svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--gold)}
+.note.ok{background:#e8f3e8;border-color:#b9dcb9}
+.note.ok svg{color:var(--ok)}
+.kat{margin:18px 0 8px;font-size:19px}
+.items{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1}
+.item .t b{display:block;font-weight:600}
+.item .t small{display:block;color:var(--mute);font-size:13.5px}
+.item .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.off{opacity:.45}
+.item.off .p::after{content:" · aus";font-weight:500;font-size:12px}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button,.add{width:36px;height:36px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.qty button.minus{background:#0000000f;color:var(--ink)}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px}
+.infol{display:grid;gap:0;padding:0}
+.infol div{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.infol div:first-child{border-top:0}
+.infol span{color:var(--mute);min-width:96px}
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 76px);z-index:15;width:min(728px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:#14110d;color:#fff;box-shadow:0 14px 30px -12px #000a;border:0;cursor:pointer;text-align:left}
+.cartbar[hidden]{display:none}
+.cartbar b{font-variant-numeric:tabular-nums}
+.cartbar span.go{margin-left:auto;background:var(--brand);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:14px 16px;border-top:2px solid var(--ink)}
+textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;resize:vertical}
+label.lb{display:block;font-weight:600;margin:16px 0 6px}
+.orders{display:grid;gap:10px;margin-top:10px}
+.ord{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.ord .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ord ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eee;color:#444}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.gesendet{background:#fbf3e2;color:#9a6b12}
+.st.angenommen{background:#e3eefb;color:#1b5fae}
+.st.fertig{background:#e8f3e8;color:var(--ok)}
+.st.abgelehnt{background:#fbe7e6;color:var(--bad)}
+.steps{display:flex;gap:4px;margin-top:10px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ok)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.empty .em{font-size:40px}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.sw:first-child{border-top:0}
+.sw .em{font-size:22px}
+.sw span{flex:1;font-weight:600}
+.tog{appearance:none;width:48px;height:28px;border-radius:999px;background:#d8cfc2;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.tog:checked{background:var(--ok)}
+.tog:checked::after{transform:translateX(20px)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:16;display:flex;justify-content:center;background:#fffdf9f2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(var(--sb) + 6px)}
+.tabs button{position:relative;flex:1;max-width:150px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:600;color:var(--mute);cursor:pointer}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] svg{color:var(--gold)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;padding:0 5px}
+.badge:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 140px);transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#14110d;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:.25s;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:30px;font-size:12.5px;color:var(--mute);text-align:center}
+.demo{font-size:12.5px;color:#8a6414;background:#fbf3e2;border:1px dashed #e0c58a;border-radius:12px;padding:8px 12px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="icons/icon.svg" alt="">
+  <div><h1>Goldbach <span>Areal</span></h1><small data-i="tag"></small></div>
+  <div class="seg" role="group" aria-label="Sprache"><button data-l="de">DE</button><button data-l="tr">TR</button></div>
+</div></header>
+
+<main>
+  <section class="view" id="v-start">
+    <div id="tblHome"></div>
+    <div class="hello"><h2 id="greet"></h2><p data-i="welcome"></p></div>
+    <div id="demoBox"></div>
+    <div class="sec"><h2 data-i="offersT"></h2></div>
+    <div class="offers" id="offAll"></div>
+    <div class="sec"><h2 data-i="brandsT"></h2></div>
+    <div class="grid" id="gridHome"></div>
+    <div class="sec"><h2 data-i="newsT"></h2></div>
+    <div class="news" id="newsAll"></div>
+    <p class="foot" id="stand"></p>
+  </section>
+
+  <section class="view" id="v-brands" hidden>
+    <div class="sec" style="margin-top:4px"><h2 data-i="brandsT"></h2></div>
+    <div class="grid" id="gridAll"></div>
+  </section>
+
+  <section class="view" id="v-brand" hidden></section>
+
+  <section class="view" id="v-cart" hidden></section>
+
+  <section class="view" id="v-set" hidden>
+    <div class="sec" style="margin-top:4px"><h2 data-i="notifT"></h2></div>
+    <p style="margin:0 0 12px;color:var(--mute)" data-i="notifS"></p>
+    <div class="note" id="permBox"></div>
+    <div class="card" style="padding:0" id="followList"></div>
+    <div class="sec"><h2 data-i="aboutT"></h2></div>
+    <div class="card"><p style="margin:0" data-i="aboutS"></p></div>
+  </section>
+</main>
+
+<button class="cartbar" id="cartbar" hidden></button>
+
+<nav class="tabs" aria-label="Menü">
+  <button data-go="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="navStart"></span></button>
+  <button data-go="#/marken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span data-i="navBrands"></span></button>
+  <button data-go="#/bestellung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span class="badge" id="badge"></span><span data-i="navOrder"></span></button>
+  <button data-go="#/mitteilungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span data-i="navNotif"></span></button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const DATA_URLS = ['https://raw.githubusercontent.com/08oguzhan-hub/al-altin/main/goldbach/data.json', 'data.json'];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = (k, v) => { try { localStorage.setItem('gb-' + k, JSON.stringify(v)); } catch (e) {} };
+  const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem('gb-' + k)); return v ?? d; } catch (e) { return d; } };
+  const ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>';
+  const ICON_QR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3"/></svg>';
+  const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+
+  const T = {
+    de: { tag: 'Alles auf einen Blick', welcome: 'Angebote, Speisekarten und Preise aller Geschäfte am Goldbach.', gm: 'Guten Morgen', gd: 'Guten Tag', ge: 'Guten Abend', offersT: 'Aktuelle Angebote', brandsT: 'Unsere Geschäfte', newsT: 'Neuigkeiten', navStart: 'Start', navBrands: 'Geschäfte', navOrder: 'Bestellung', navNotif: 'Mitteilungen', menu: 'Speisekarte', offers: 'Angebote', offer1: 'Angebot', info: 'Info', reserve: 'Reservieren', back: 'Zurück', follow: 'Folgen', following: 'Folge ich', noOffers: 'Gerade keine Angebote.', until: 'gültig bis', hours: 'Öffnungszeiten', phone: 'Telefon', address: 'Adresse', call: 'Anrufen', viewOnly: 'Nur ansehen. Bestellen geht am Tisch: QR-Code auf dem Tisch mit der Handykamera scannen.', canOrder: 'Tisch {t}: Du kannst direkt hier bestellen.', atTable: 'Du bist am Tisch {t} bei {b}', leave: 'Tisch verlassen', leaveQ: 'Tisch wirklich verlassen? Danach ist nur noch Ansehen möglich.', left: 'Tisch verlassen', cartT: 'Deine Bestellung', cartEmpty: 'Noch nichts ausgewählt.', notes: 'Hinweis an die Küche (optional)', notesPh: 'z. B. ohne Zwiebeln, Steak medium', total: 'Gesamt', send: 'Bestellung abschicken', sending: 'Wird gesendet …', sent: 'Bestellung ist angekommen', sendErr: 'Senden fehlgeschlagen. Bitte nochmal versuchen oder das Personal rufen.', toCart: 'Zur Bestellung', items: 'Artikel', myOrders: 'Meine Bestellungen', s_gesendet: 'Gesendet', s_angenommen: 'In Zubereitung', s_fertig: 'Fertig, kommt gleich', s_abgelehnt: 'Abgelehnt – bitte Personal fragen', noTable: 'Bestellen geht nur am Tisch', noTableS: 'Scanne den QR-Code auf deinem Tisch mit der Handykamera. Danach kannst du direkt hier bestellen. Speisekarten und Preise kannst du jederzeit ansehen.', expired: 'Die Tischfreigabe ist abgelaufen. Bitte den QR-Code erneut scannen.', soonT: 'Reservierung kommt bald', soonS: 'Bald kannst du hier einen Tisch reservieren und bekommst die Bestätigung per E-Mail. Bis dahin gerne anrufen.', notifT: 'Angebote-Benachrichtigungen', notifS: 'Wähle, von welchen Geschäften du über neue Angebote informiert werden möchtest.', permAsk: 'Benachrichtigungen sind noch nicht erlaubt.', permAllow: 'Erlauben', permOn: 'Benachrichtigungen sind erlaubt.', permDenied: 'Benachrichtigungen sind im Browser blockiert. Bitte in den Einstellungen des Handys erlauben.', permNo: 'Dein Browser unterstützt keine Benachrichtigungen. Tipp: App zum Startbildschirm hinzufügen.', newOffer: 'Neues Angebot', aboutT: 'Über die App', aboutS: 'Eine App für alle Geschäfte am Goldbach Areal. Tipp: Über „Zum Startbildschirm hinzufügen“ wird sie zur App auf dem Handy.', gold: 'Goldpreise', goldS: 'Aktuelle Ankaufs- und Verkaufspreise für Gold nach Karat und Goldmünzen, live aktualisiert.', goldBtn: 'Goldpreise öffnen', demo: 'Beispiel-Speisekarten und -Preise: werden von den Geschäften noch ersetzt.', stand: 'Stand', unavailable: 'aus', orderAt: 'Bestellen bei', table: 'Tisch', added: 'Hinzugefügt', loadErr: 'Daten konnten nicht geladen werden.', tableOk: 'Tisch {t} freigegeben. Du kannst jetzt bestellen.', other: 'Du bist an einem Tisch bei {b}. Hier kannst du nur ansehen.', ordered: 'Bestellt' },
+    tr: { tag: 'Her şey tek bakışta', welcome: 'Goldbach’taki tüm işletmelerin kampanyaları, menüleri ve fiyatları.', gm: 'Günaydın', gd: 'İyi günler', ge: 'İyi akşamlar', offersT: 'Güncel kampanyalar', brandsT: 'İşletmelerimiz', newsT: 'Haberler', navStart: 'Ana sayfa', navBrands: 'İşletmeler', navOrder: 'Sipariş', navNotif: 'Bildirimler', menu: 'Menü', offers: 'Kampanyalar', offer1: 'Kampanya', info: 'Bilgi', reserve: 'Rezervasyon', back: 'Geri', follow: 'Takip et', following: 'Takipte', noOffers: 'Şu an kampanya yok.', until: 'son gün', hours: 'Çalışma saatleri', phone: 'Telefon', address: 'Adres', call: 'Ara', viewOnly: 'Sadece görüntüleme. Sipariş masada verilir: masadaki QR kodu telefon kamerasıyla okutun.', canOrder: 'Masa {t}: Buradan doğrudan sipariş verebilirsiniz.', atTable: '{b} – Masa {t}', leave: 'Masadan ayrıl', leaveQ: 'Masadan ayrılmak istiyor musunuz? Sonra sadece görüntüleme mümkün.', left: 'Masadan ayrıldınız', cartT: 'Siparişiniz', cartEmpty: 'Henüz bir şey seçilmedi.', notes: 'Mutfağa not (isteğe bağlı)', notesPh: 'örn. soğansız, et orta pişmiş', total: 'Toplam', send: 'Siparişi gönder', sending: 'Gönderiliyor …', sent: 'Sipariş iletildi', sendErr: 'Gönderilemedi. Lütfen tekrar deneyin veya personeli çağırın.', toCart: 'Siparişe git', items: 'ürün', myOrders: 'Siparişlerim', s_gesendet: 'Gönderildi', s_angenommen: 'Hazırlanıyor', s_fertig: 'Hazır, geliyor', s_abgelehnt: 'Reddedildi – personele sorun', noTable: 'Sipariş sadece masada', noTableS: 'Masanızdaki QR kodu telefon kamerasıyla okutun. Sonra buradan doğrudan sipariş verebilirsiniz. Menü ve fiyatları her zaman görebilirsiniz.', expired: 'Masa onayının süresi doldu. Lütfen QR kodu tekrar okutun.', soonT: 'Rezervasyon yakında', soonS: 'Yakında buradan masa ayırtabilecek ve onayı e-posta ile alacaksınız. O zamana kadar lütfen arayın.', notifT: 'Kampanya bildirimleri', notifS: 'Hangi işletmelerin yeni kampanyalarından haberdar olmak istediğinizi seçin.', permAsk: 'Bildirimlere henüz izin verilmedi.', permAllow: 'İzin ver', permOn: 'Bildirimlere izin verildi.', permDenied: 'Bildirimler tarayıcıda engellenmiş. Lütfen telefon ayarlarından izin verin.', permNo: 'Tarayıcınız bildirimleri desteklemiyor. İpucu: uygulamayı ana ekrana ekleyin.', newOffer: 'Yeni kampanya', aboutT: 'Uygulama hakkında', aboutS: 'Goldbach Areal’deki tüm işletmeler için tek uygulama. İpucu: „Ana ekrana ekle“ ile telefonda uygulama olur.', gold: 'Altın fiyatları', goldS: 'Ayar ve altın paralar için güncel alış ve satış fiyatları, canlı.', goldBtn: 'Altın fiyatlarını aç', demo: 'Örnek menü ve fiyatlar: işletmeler tarafından güncellenecek.', stand: 'Güncelleme', unavailable: 'yok', orderAt: 'Sipariş:', table: 'Masa', added: 'Eklendi', loadErr: 'Veriler yüklenemedi.', tableOk: 'Masa {t} onaylandı. Artık sipariş verebilirsiniz.', other: '{b} masasındasınız. Burada sadece görüntüleme mümkün.', ordered: 'Sipariş' }
+  };
+  let lang = read('lang', (navigator.language || 'de').startsWith('tr') ? 'tr' : 'de');
+  const t = (k, o = {}) => (T[lang][k] ?? T.de[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => esc(o[x] ?? ''));
+  const eur = v => new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'de-DE', { style: 'currency', currency: 'EUR' }).format(v);
+  const fdate = d => { try { return new Date(d + 'T12:00').toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'de-DE', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  let D = read('data', null);
+  const brand = id => D?.marken.find(m => m.id === id);
+  const activeOffers = m => (m.angebote || []).filter(a => !a.bis || a.bis >= today());
+
+  /* ---------- Tisch-Freigabe ----------
+     Der QR-Code am Tisch enthält ?m=<marke>&t=<tisch>&k=<schlüssel>. Nur wer ihn scannt, kann bestellen.
+     Der Schlüssel wird beim Personal geprüft (personal.html), Bestellungen ohne gültigen Schlüssel werden markiert. */
+  let session = read('session', null);
+  const sessionValid = () => session && session.exp > Date.now() && brand(session.m)?.bestellen;
+  (function takeQR() {
+    const q = new URLSearchParams(location.search);
+    const m = q.get('m'), tb = q.get('t'), k = q.get('k');
+    if (m && tb && k && /^[a-z0-9-]{2,40}$/.test(m) && /^[A-Za-z0-9-]{1,10}$/.test(tb) && /^[a-f0-9]{8,64}$/.test(k)) {
+      const mins = D?.bestellung?.tischMinuten || 180;
+      if (!session || session.m !== m || session.t !== tb) store('cart', {});
+      session = { m, t: tb, k, exp: Date.now() + mins * 60000, fresh: true };
+      store('session', session);
+      history.replaceState(null, '', location.pathname + '#/marke/' + m);
+    }
+  })();
+  let cart = read('cart', {});
+  let orders = read('orders', []);
+
+  /* ---------- Daten laden ---------- */
+  async function getJSON(u) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+    try { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(to); }
+  }
+  async function load() {
+    for (const u of DATA_URLS) {
+      try { const j = await getJSON(u); if (j && Array.isArray(j.marken)) { D = j; store('data', j); store('dataAt', Date.now()); return true; } } catch (e) {}
+    }
+    return !!D;
+  }
+
+  /* ---------- Hilfen ---------- */
+  let toastT;
+  function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+  const priceHTML = a => a.preis != null ? `<div class="price"><b>${eur(a.preis)}</b>${a.vorher ? `<s>${eur(a.vorher)}</s>` : ''}</div>` : '';
+  const tileHTML = m => `<a class="tile" style="--c:${esc(m.farbe)}" href="#/marke/${esc(m.id)}"><span class="em" aria-hidden="true">${esc(m.emoji)}</span><b>${esc(m.name)}</b><small>${esc(m.art)}</small>${activeOffers(m).length ? `<span class="tag">${activeOffers(m).length} ${esc(t(activeOffers(m).length === 1 ? 'offer1' : 'offers'))}</span>` : ''}</a>`;
+  const offerHTML = (m, a) => `<button class="offer" style="--c:${esc(m.farbe)}" data-href="#/marke/${esc(m.id)}/angebote"><div class="who">${esc(m.name)}</div><h3>${esc(a.titel)}</h3><p>${esc(a.text || '')}</p>${priceHTML(a)}${a.bis ? `<div class="until">${esc(t('until'))} ${esc(fdate(a.bis))}</div>` : ''}</button>`;
+  const cartCount = () => Object.values(cart).reduce((s, n) => s + n, 0);
+  const findItem = (m, id) => { for (const k of m.karte || []) for (const it of k.items) if (it.id === id) return it; return null; };
+  const cartTotal = m => Object.entries(cart).reduce((s, [id, n]) => s + (findItem(m, id)?.preis || 0) * n, 0);
+
+  /* ---------- Ansichten ---------- */
+  function tableBanner() {
+    if (!sessionValid()) return '';
+    const m = brand(session.m);
+    return `<div class="tbl">${ICON_QR}<div>${t('atTable', { t: session.t, b: m.name })}</div><button class="btn sm" data-act="leave">${esc(t('leave'))}</button></div>`;
+  }
+  function renderStart() {
+    const h = new Date().getHours();
+    $('greet').textContent = t(h < 11 ? 'gm' : h < 18 ? 'gd' : 'ge');
+    $('tblHome').innerHTML = tableBanner();
+    $('demoBox').innerHTML = D.beispiel ? `<div class="demo">${esc(t('demo'))}</div>` : '';
+    const offs = D.marken.flatMap(m => activeOffers(m).map(a => offerHTML(m, a)));
+    $('offAll').innerHTML = offs.join('') || `<div class="card" style="flex:1">${esc(t('noOffers'))}</div>`;
+    $('gridHome').innerHTML = D.marken.map(tileHTML).join('');
+    $('newsAll').innerHTML = [...(D.news || [])].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map(n => {
+      const m = brand(n.marke) || { farbe: '#b8862b', emoji: '📣', name: 'Goldbach Areal', id: '' };
+      return `<article style="--c:${esc(m.farbe)}" data-href="${m.id ? '#/marke/' + esc(m.id) : '#/'}"><div class="ic" aria-hidden="true">${esc(m.emoji)}</div><div><div class="meta">${esc(m.name)} · ${esc(fdate(n.datum))}</div><h3>${esc(n.titel)}</h3><p>${esc(n.text)}</p></div></article>`;
+    }).join('');
+    const at = read('dataAt', 0);
+    $('stand').textContent = at ? `${t('stand')}: ${new Date(at).toLocaleString(lang === 'tr' ? 'tr-TR' : 'de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : '';
+  }
+  function renderBrands() { $('gridAll').innerHTML = D.marken.map(tileHTML).join(''); }
+
+  let brandTab = {};
+  function renderBrand(id, tab) {
+    const m = brand(id), v = $('v-brand');
+    if (!m) { location.hash = '#/marken'; return; }
+    document.documentElement.style.setProperty('--brand', m.farbe);
+    const tabs = [];
+    if (m.goldpreise) tabs.push(['karte', t('gold')]);
+    else if ((m.karte || []).length) tabs.push(['karte', m.kartenTitel || t('menu')]);
+    tabs.push(['angebote', t('offers') + (activeOffers(m).length ? ` (${activeOffers(m).length})` : '')], ['info', t('info')]);
+    if (m.bestellen) tabs.push(['reservieren', t('reserve')]);
+    const cur = tab && tabs.some(x => x[0] === tab) ? tab : brandTab[id] && tabs.some(x => x[0] === brandTab[id]) ? brandTab[id] : tabs[0][0];
+    brandTab[id] = cur;
+    const fol = read('follow', []).includes(id);
+    let body = '';
+    if (cur === 'karte' && m.goldpreise) {
+      body = `<div class="card"><h3 style="font-size:20px">${esc(t('gold'))}</h3><p style="color:var(--mute);margin:6px 0 14px">${esc(t('goldS'))}</p><a class="btn pri" href="${esc(m.goldpreise)}">${esc(t('goldBtn'))}</a></div>`;
+    } else if (cur === 'karte') {
+      const canOrder = sessionValid() && session.m === id;
+      let hint = '';
+      if (m.bestellen) {
+        if (canOrder) hint = `<div class="note ok">${ICON_OK}<div>${t('canOrder', { t: session.t })}</div></div>`;
+        else if (sessionValid()) hint = `<div class="note">${ICON_INFO}<div>${t('other', { b: brand(session.m).name })}</div></div>`;
+        else hint = `<div class="note">${ICON_QR}<div>${esc(t('viewOnly'))}</div></div>`;
+      }
+      body = hint + (D.beispiel ? `<div class="demo" style="margin:0 0 4px">${esc(t('demo'))}</div>` : '') + (m.karte || []).map(k => `<h3 class="kat">${esc(k.kat)}</h3><div class="items">${k.items.map(it => {
+        const off = it.aus, n = cart[it.id] || 0;
+        const ctl = canOrder && !off ? (n ? `<div class="qty"><button class="minus" data-dec="${esc(it.id)}" aria-label="−">−</button><span>${n}</span><button data-inc="${esc(it.id)}" aria-label="+">+</button></div>` : `<button class="add" data-inc="${esc(it.id)}" aria-label="${esc(t('added'))}: ${esc(it.name)}">+</button>`) : '';
+        return `<div class="item${off ? ' off' : ''}"><div class="t"><b>${esc(it.name)}</b>${it.text ? `<small>${esc(it.text)}</small>` : ''}</div><span class="p">${eur(it.preis)}</span>${ctl}</div>`;
+      }).join('')}</div>`).join('');
+    } else if (cur === 'angebote') {
+      const offs = activeOffers(m);
+      body = offs.length ? `<div style="display:grid;gap:10px">${offs.map(a => `<div class="offer" style="--c:${esc(m.farbe)};flex:none;cursor:default"><h3>${esc(a.titel)}</h3><p>${esc(a.text || '')}</p>${priceHTML(a)}${a.bis ? `<div class="until">${esc(t('until'))} ${esc(fdate(a.bis))}</div>` : ''}</div>`).join('')}</div>` : `<div class="empty"><div class="em">🏷️</div>${esc(t('noOffers'))}</div>`;
+      body += `<div class="note" style="margin-top:14px">${ICON_BELL}<div>${esc(t('notifS'))}</div></div>`;
+    } else if (cur === 'info') {
+      body = `<div class="card" style="margin-bottom:10px"><p style="margin:0">${esc(m.info || '')}</p></div><div class="card infol">${m.zeiten ? `<div><span>${esc(t('hours'))}</span><b>${esc(m.zeiten)}</b></div>` : ''}${m.adresse ? `<div><span>${esc(t('address'))}</span><b>${esc(m.adresse)}</b></div>` : ''}${m.telefon ? `<div><span>${esc(t('phone'))}</span><a href="tel:${esc(m.telefon.replace(/[^+\d]/g, ''))}"><b>${esc(m.telefon)}</b></a></div>` : ''}</div>`;
+    } else if (cur === 'reservieren') {
+      body = `<div class="empty"><div class="em">📅</div><h3 style="color:var(--ink);font-size:20px;margin-bottom:6px">${esc(t('soonT'))}</h3><p style="margin:0 0 14px">${esc(t('soonS'))}</p>${m.telefon ? `<a class="btn pri" href="tel:${esc(m.telefon.replace(/[^+\d]/g, ''))}">${esc(t('call'))}</a>` : ''}</div>`;
+    }
+    v.innerHTML = `<div class="bhead"><button class="back" data-href="#/">‹ ${esc(t('back'))}</button><button class="follow" data-follow="${esc(id)}" aria-pressed="${fol}">${ICON_BELL}${esc(t(fol ? 'following' : 'follow'))}</button><div class="row"><span class="em" aria-hidden="true">${esc(m.emoji)}</span><div><h2>${esc(m.name)}</h2><p>${esc(m.art)}${m.zeiten ? ' · ' + esc(m.zeiten) : ''}</p></div></div></div>
+      <div class="btabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === cur}" data-href="#/marke/${esc(id)}/${k}">${esc(l)}</button>`).join('')}</div>
+      <div>${body}</div>`;
+  }
+
+  function orderStatusHTML(o) {
+    const s = o.status || 'gesendet', lvl = { gesendet: 1, angenommen: 2, fertig: 3, abgelehnt: 0 }[s];
+    return `<div class="ord"><div class="h"><b>${esc(o.zeit)} · ${esc(t('table'))} ${esc(o.tisch)}</b><span class="st ${s}">${esc(t('s_' + s))}</span></div><ul>${o.pos.map(p => `<li>${p.n} × ${esc(p.name)}</li>`).join('')}</ul>${s !== 'abgelehnt' ? `<div class="steps">${[1, 2, 3].map(i => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+  }
+  function renderCart() {
+    const v = $('v-cart');
+    const mine = orders.filter(o => Date.now() - o.ts < 12 * 3600e3);
+    const ordersHTML = mine.length ? `<div class="sec"><h2>${esc(t('myOrders'))}</h2></div><div class="orders">${mine.slice().reverse().map(orderStatusHTML).join('')}</div>` : '';
+    if (!sessionValid()) {
+      const exp = session && session.exp <= Date.now();
+      v.innerHTML = `<div class="empty"><div class="em">📱</div><h3 style="color:var(--ink);font-size:22px;margin-bottom:6px">${esc(t('noTable'))}</h3><p style="margin:0">${esc(exp ? t('expired') : t('noTableS'))}</p></div>${ordersHTML}`;
+      return;
+    }
+    const m = brand(session.m);
+    document.documentElement.style.setProperty('--brand', m.farbe);
+    const rows = Object.entries(cart).filter(([id, n]) => n > 0 && findItem(m, id));
+    v.innerHTML = tableBanner() + `<div class="sec" style="margin-top:4px"><h2>${esc(t('cartT'))}</h2><a href="#/marke/${esc(m.id)}/karte">${esc(m.kartenTitel || t('menu'))} ›</a></div>` +
+      (rows.length ? `<div class="items">${rows.map(([id, n]) => { const it = findItem(m, id); return `<div class="item"><div class="t"><b>${esc(it.name)}</b><small>${eur(it.preis)}</small></div><div class="qty"><button class="minus" data-dec="${esc(id)}" aria-label="−">−</button><span>${n}</span><button data-inc="${esc(id)}" aria-label="+">+</button></div><span class="p" style="min-width:74px;text-align:right">${eur(it.preis * n)}</span></div>`; }).join('')}<div class="sum"><span>${esc(t('total'))}</span><span>${eur(cartTotal(m))}</span></div></div>
+        <label class="lb" for="notiz">${esc(t('notes'))}</label><textarea id="notiz" maxlength="300" placeholder="${esc(t('notesPh'))}">${esc(read('notiz', ''))}</textarea>
+        <button class="btn pri" id="sendBtn" style="width:100%;margin-top:14px;min-height:52px;font-size:16px">${esc(t('send'))} · ${eur(cartTotal(m))}</button>`
+        : `<div class="empty"><div class="em">🍽️</div>${esc(t('cartEmpty'))}<p><a class="btn pri" href="#/marke/${esc(m.id)}/karte">${esc(m.kartenTitel || t('menu'))}</a></p></div>`) + ordersHTML;
+  }
+
+  function renderSet() {
+    const f = read('follow', []);
+    const box = $('permBox');
+    if (!('Notification' in window)) box.innerHTML = `${ICON_INFO}<div>${esc(t('permNo'))}</div>`;
+    else if (Notification.permission === 'granted') { box.className = 'note ok'; box.innerHTML = `${ICON_OK}<div>${esc(t('permOn'))}</div>`; }
+    else if (Notification.permission === 'denied') box.innerHTML = `${ICON_INFO}<div>${esc(t('permDenied'))}</div>`;
+    else box.innerHTML = `${ICON_BELL}<div style="flex:1">${esc(t('permAsk'))}</div><button class="btn sm pri" style="--brand:var(--gold)" data-act="perm">${esc(t('permAllow'))}</button>`;
+    $('followList').innerHTML = D.marken.map(m => `<label class="sw"><span class="em" aria-hidden="true">${esc(m.emoji)}</span><span>${esc(m.name)}</span><input type="checkbox" class="tog" data-fol="${esc(m.id)}" ${f.includes(m.id) ? 'checked' : ''}></label>`).join('');
+  }
+
+  function updateCartUI() {
+    const n = cartCount(), bar = $('cartbar'), r = route();
+    $('badge').textContent = sessionValid() && n ? n : '';
+    if (sessionValid() && n && r[0] === 'marke' && r[1] === session.m) {
+      bar.hidden = false;
+      bar.innerHTML = `<span>${n} ${esc(t('items'))} · <b>${eur(cartTotal(brand(session.m)))}</b></span><span class="go">${esc(t('toCart'))} ›</span>`;
+    } else bar.hidden = true;
+  }
+
+  /* ---------- Router ---------- */
+  const route = () => (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
+  function render() {
+    if (!D) return;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+    document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+    const r = route();
+    const view = { '': 'v-start', marken: 'v-brands', marke: 'v-brand', bestellung: 'v-cart', mitteilungen: 'v-set' }[r[0] || ''] || 'v-start';
+    document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== view);
+    const nav = { 'v-start': '#/', 'v-brands': '#/marken', 'v-brand': '#/marken', 'v-cart': '#/bestellung', 'v-set': '#/mitteilungen' }[view];
+    document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.go === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (view !== 'v-brand' && view !== 'v-cart') document.documentElement.style.setProperty('--brand', '#b8862b');
+    if (view === 'v-start') renderStart();
+    else if (view === 'v-brands') renderBrands();
+    else if (view === 'v-brand') renderBrand(r[1], r[2]);
+    else if (view === 'v-cart') renderCart();
+    else if (view === 'v-set') renderSet();
+    updateCartUI();
+  }
+  let lastView = '';
+  window.addEventListener('hashchange', () => { const k = route().slice(0, 2).join('/'); render(); if (k !== lastView) scrollTo(0, 0); lastView = k; });
+
+  /* ---------- Bestellung senden ----------
+     Bestellungen gehen über ntfy (Push-Kanal pro Geschäft) an personal.html. Die Antwort (angenommen, fertig, abgelehnt)
+     kommt über einen eigenen Kanal pro Bestellung zurück. */
+  const ntfy = () => (D.bestellung?.server || 'https://ntfy.sh').replace(/\/$/, '');
+  const chan = suffix => `${D.bestellung?.kanal || 'goldbach'}-${suffix}`;
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  async function sendOrder() {
+    if (!sessionValid()) { render(); return; }
+    const m = brand(session.m), btn = $('sendBtn');
+    const pos = Object.entries(cart).filter(([id, n]) => n > 0 && findItem(m, id)).map(([id, n]) => { const it = findItem(m, id); return { id, name: it.name, preis: it.preis, n }; });
+    if (!pos.length) return;
+    const id = rid(), now = new Date();
+    const o = { typ: 'bestellung', v: 1, id, marke: m.id, tisch: session.t, k: session.k, pos, notiz: ($('notiz')?.value || '').trim().slice(0, 300), summe: Math.round(pos.reduce((s, p) => s + p.preis * p.n, 0) * 100) / 100, ts: now.getTime(), antwort: chan('r-' + id) };
+    btn.disabled = true; btn.textContent = t('sending');
+    try {
+      const r = await fetch(`${ntfy()}/${chan(m.id)}`, { method: 'POST', body: JSON.stringify(o), headers: { Title: `${t('table')} ${session.t}`, Tags: 'bell' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      orders.push({ id, marke: m.id, tisch: o.tisch, pos, ts: o.ts, zeit: now.toLocaleTimeString(lang === 'tr' ? 'tr-TR' : 'de-DE', { hour: '2-digit', minute: '2-digit' }), status: 'gesendet', antwort: o.antwort });
+      store('orders', orders); cart = {}; store('cart', cart); store('notiz', '');
+      toast(t('sent')); listenOrder(orders[orders.length - 1]); render();
+    } catch (e) { toast(t('sendErr')); btn.disabled = false; btn.textContent = `${t('send')} · ${eur(cartTotal(m))}`; }
+  }
+  const listening = new Set();
+  function listenOrder(o) {
+    if (listening.has(o.id) || !('EventSource' in window) || o.status === 'fertig' || o.status === 'abgelehnt') return;
+    listening.add(o.id);
+    const es = new EventSource(`${ntfy()}/${o.antwort}/sse?since=all`);
+    es.onmessage = ev => {
+      try {
+        const msg = JSON.parse(ev.data); const j = JSON.parse(msg.message || '{}');
+        if (j.id !== o.id || !['angenommen', 'fertig', 'abgelehnt'].includes(j.status)) return;
+        const order = ['gesendet', 'angenommen', 'fertig'];
+        const x = orders.find(y => y.id === o.id); if (!x) return;
+        if (j.status !== 'abgelehnt' && order.indexOf(j.status) <= order.indexOf(x.status)) return;
+        x.status = j.status; store('orders', orders);
+        if (route()[0] === 'bestellung') renderCart();
+        toast(t('s_' + j.status));
+        if (j.status === 'fertig' || j.status === 'abgelehnt') { es.close(); listening.delete(o.id); }
+        if (document.hidden) notify(t('s_' + j.status), `${t('table')} ${x.tisch}`, 'ord-' + x.id);
+      } catch (e) {}
+    };
+  }
+
+  /* ---------- Angebote-Benachrichtigungen ----------
+     Beim Öffnen und solange die App offen ist, werden neue Angebote der gefolgten Geschäfte gemeldet.
+     Installierte App (Android/Chrome): sw.js prüft zusätzlich regelmäßig im Hintergrund. */
+  async function notify(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) return reg.showNotification(title, { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/' } }); } catch (e) {}
+    try { new Notification(title, { body, tag, icon: 'icons/icon-192.png' }); } catch (e) {}
+  }
+  function allOfferIds() { return D.marken.flatMap(m => activeOffers(m).map(a => m.id + ':' + a.id)); }
+  function checkNewOffers() {
+    let seen = read('seen', null);
+    const ids = allOfferIds();
+    if (!seen) { store('seen', ids); syncSW(); return; }
+    const fol = read('follow', []);
+    const fresh = D.marken.flatMap(m => fol.includes(m.id) ? activeOffers(m).filter(a => !seen.includes(m.id + ':' + a.id)).map(a => [m, a]) : []);
+    fresh.forEach(([m, a]) => { notify(`${t('newOffer')}: ${m.name}`, `${a.titel}${a.preis != null ? ' · ' + eur(a.preis) : ''}`, 'off-' + m.id + a.id); toast(`${t('newOffer')}: ${m.name}`); });
+    store('seen', [...new Set([...seen, ...ids])].slice(-300)); syncSW();
+  }
+  async function syncSW() {
+    try { const c = await caches.open('gb-state'); await c.put('state.json', new Response(JSON.stringify({ follow: read('follow', []), seen: read('seen', []), lang, url: DATA_URLS }))); } catch (e) {}
+  }
+  function listenOffers() {
+    if (!('EventSource' in window) || !D.bestellung) return;
+    const es = new EventSource(`${ntfy()}/${chan('angebote')}/sse`);
+    es.onmessage = async () => { if (await load()) { checkNewOffers(); render(); } };
+  }
+  async function askPerm() {
+    if (!('Notification' in window)) return;
+    await Notification.requestPermission();
+    if (Notification.permission === 'granted') {
+      try { const reg = await navigator.serviceWorker?.ready; if (reg && 'periodicSync' in reg) await reg.periodicSync.register('angebote', { minInterval: 6 * 3600e3 }); } catch (e) {}
+    }
+    renderSet();
+  }
+  function toggleFollow(id, on) {
+    let f = read('follow', []);
+    f = on ? [...new Set([...f, id])] : f.filter(x => x !== id);
+    store('follow', f); syncSW();
+    if (on && 'Notification' in window && Notification.permission === 'default') askPerm();
+  }
+
+  /* ---------- Ereignisse ---------- */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-href],[data-go],[data-inc],[data-dec],[data-act],[data-follow],[data-l],#cartbar,#sendBtn');
+    if (!el) return;
+    if (el.dataset.href) { location.hash = el.dataset.href; return; }
+    if (el.dataset.go) { location.hash = el.dataset.go; return; }
+    if (el.dataset.l) { lang = el.dataset.l; store('lang', lang); syncSW(); render(); return; }
+    if (el.id === 'cartbar') { location.hash = '#/bestellung'; return; }
+    if (el.id === 'sendBtn') { sendOrder(); return; }
+    if (el.dataset.inc || el.dataset.dec) {
+      if (!sessionValid()) { render(); return; }
+      const id = el.dataset.inc || el.dataset.dec;
+      cart[id] = Math.max(0, Math.min(50, (cart[id] || 0) + (el.dataset.inc ? 1 : -1)));
+      if (!cart[id]) delete cart[id];
+      store('cart', cart);
+      const n = $('notiz'); if (n) store('notiz', n.value);
+      render(); return;
+    }
+    if (el.dataset.follow) { const on = el.getAttribute('aria-pressed') !== 'true'; toggleFollow(el.dataset.follow, on); render(); return; }
+    if (el.dataset.act === 'leave') { if (confirm(t('leaveQ'))) { session = null; store('session', null); cart = {}; store('cart', cart); toast(t('left')); render(); } return; }
+    if (el.dataset.act === 'perm') { askPerm(); return; }
+  });
+  document.addEventListener('change', e => { if (e.target.dataset.fol) toggleFollow(e.target.dataset.fol, e.target.checked); });
+  document.addEventListener('input', e => { if (e.target.id === 'notiz') store('notiz', e.target.value); });
+
+  /* ---------- Start ---------- */
+  (async () => {
+    if (D) render();
+    const ok = await load();
+    if (!ok) { document.querySelector('main').innerHTML = `<div class="empty"><div class="em">⚠️</div>${esc(t('loadErr'))}</div>`; return; }
+    if (session?.fresh) { session.fresh = false; session.exp = Date.now() + (D.bestellung?.tischMinuten || 180) * 60000; store('session', session); if (sessionValid()) setTimeout(() => toast(t('tableOk', { t: session.t })), 300); }
+    render();
+    checkNewOffers();
+    listenOffers();
+    orders.filter(o => Date.now() - o.ts < 12 * 3600e3).forEach(listenOrder);
+    setInterval(() => { if (session && session.exp <= Date.now() && route()[0] !== 'mitteilungen') { session = null; store('session', null); render(); } }, 60000);
+    document.addEventListener('visibilitychange', async () => { if (!document.hidden && Date.now() - read('dataAt', 0) > 5 * 60000 && await load()) { checkNewOffers(); render(); } });
+  })();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
