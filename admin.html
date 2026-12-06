@@ -458,14 +458,14 @@ Antworte auf Deutsch, kurz und praktisch.`;
   const VPUR = { 24: 0.9999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 8: 0.333 };
   const VTYPES = [['ring', 'Ringe'], ['hals', 'Halsketten'], ['arm', 'Armketten'], ['reif', 'Armreifen'], ['ohr', 'Ohrringe']];
   // Beispielwerte: Verarbeitung in € pro Gramm (min/max), Marge in % (min/max)
-  const VDEF = { mwst: 19, round: 5, t: {
-    ring: { vmin: 8, vmax: 15, mmin: 20, mmax: 35 },
-    hals: { vmin: 4, vmax: 8, mmin: 15, mmax: 30 },
-    arm: { vmin: 4, vmax: 8, mmin: 15, mmax: 30 },
-    reif: { vmin: 6, vmax: 12, mmin: 15, mmax: 30 },
-    ohr: { vmin: 10, vmax: 20, mmin: 25, mmax: 40 } } };
+  const VDEF = { mv: 2, mwst: 19, round: 5, t: {
+    ring: { vmin: 8, vmax: 15, mmin: 5, mmax: 20 },
+    hals: { vmin: 4, vmax: 8, mmin: 5, mmax: 20 },
+    arm: { vmin: 4, vmax: 8, mmin: 5, mmax: 20 },
+    reif: { vmin: 6, vmax: 12, mmin: 5, mmax: 20 },
+    ohr: { vmin: 10, vmax: 20, mmin: 5, mmax: 20 } } };
   let V = JSON.parse(JSON.stringify(VDEF));
-  try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; VTYPES.forEach(([k]) => { if (sv.t[k]) V.t[k] = { ...V.t[k], ...sv.t[k] }; }); } } catch (e) {}
+  try { const sv = JSON.parse(localStorage.getItem('al-verkauf')); if (sv && sv.t) { V.mwst = isFinite(sv.mwst) ? +sv.mwst : V.mwst; V.round = +sv.round || V.round; const keepM = sv.mv === VDEF.mv; VTYPES.forEach(([k]) => { if (sv.t[k]) { V.t[k] = { ...V.t[k], ...sv.t[k] }; if (!keepM) { V.t[k].mmin = VDEF.t[k].mmin; V.t[k].mmax = VDEF.t[k].mmax; } } }); V.mv = VDEF.mv; } } catch (e) {}
   let vType = 'ring';
   const vSave = () => { try { localStorage.setItem('al-verkauf', JSON.stringify(V)); } catch (e) {} };
   const rnd = (x, step) => Math.round(x / step) * step;
