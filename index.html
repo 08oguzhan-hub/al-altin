@@ -95,6 +95,26 @@ input,select{width:100%;font:16px Inter,sans-serif;min-height:48px;padding:8px 1
 .result b{font:700 clamp(24px,6vw,36px) Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .result .b b{color:var(--buy)}.result .s b{color:var(--gold)}
 .worked{color:var(--mute);font-size:14px;margin:12px 0 0}
+.addrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.pv{color:var(--mute);font-size:14px}
+.pv b{color:var(--ink);font-weight:600;white-space:nowrap}
+.btn.add{background:var(--gold);border-color:var(--gold);color:#1c1408;font-size:16px;padding:0 20px}
+.cnt{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--gold);color:#1c1408;font:700 15px Outfit,sans-serif;vertical-align:middle}
+.cnt:empty{display:none}
+.cart{list-style:none;margin:10px 0 0;padding:0}
+.cart li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic nm pr" "ic ct pr";gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart .ic{grid-area:ic}.cart .nm{grid-area:nm}.cart .ct{grid-area:ct;display:flex;align-items:center;gap:6px}.cart .pr{grid-area:pr;text-align:right}
+.cart .nm b{display:block;font:600 17px Outfit,sans-serif;line-height:1.2}
+.cart .nm span{color:var(--mute);font-size:13px}
+.cart .pr b{display:block;font:600 17px Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cart .pr .pb{color:var(--buy)}.cart .pr .ps{color:var(--gold);font-size:15px}
+.qb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
+.qb.x{margin-left:6px;color:var(--down)}
+.qv{min-width:3.2em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--mute);text-align:center;padding:22px 8px;border:1px dashed var(--line);border-radius:16px;margin-top:10px;list-style:none}
+nav.tabs .badge{position:absolute;transform:translate(14px,-6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--down);color:#fff;font:700 11px/18px Inter,sans-serif}
+nav.tabs .badge:empty{display:none}
+nav.tabs button{position:relative}
 .set{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:10px}
 .set .h{font-size:13px;color:var(--mute)}
 .opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -191,11 +211,20 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
         <div><label for="ck" data-i="type"></label><select id="ck"></select></div>
         <div><label for="cq" id="cqLbl"></label><input id="cq" type="number" inputmode="decimal" min="0" step="0.1" value="10"></div>
       </div>
+      <div class="addrow"><span class="pv" id="pv"></span><button class="btn add" id="add"><span aria-hidden="true">+</span> <span data-i="add"></span></button></div>
+    </div>
+    <div class="card">
+      <h2><span data-i="cartT"></span> <span class="cnt" id="cnt"></span></h2>
+      <ul class="cart" id="cart"></ul>
       <div class="result">
         <div class="b"><span data-i="youGet"></span><b id="rb">–</b></div>
         <div class="s"><span data-i="youPay"></span><b id="rs">–</b></div>
       </div>
       <p class="worked" id="worked"></p>
+      <div class="actions" id="cartAct">
+        <button class="btn wa" id="cartShare"><span data-i="share"></span></button>
+        <button class="btn" id="cartClear" data-i="clear"></button>
+      </div>
     </div>
   </section>
 
@@ -219,21 +248,21 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
 
 <nav class="tabs" aria-label="Menü">
   <button data-v="v-prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span data-i="navP"></span></button>
-  <button data-v="v-calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span data-i="navC"></span></button>
+  <button data-v="v-calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span class="badge" id="badge"></span><span data-i="navC"></span></button>
   <button data-v="v-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i="navS"></span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-  const APP_VERSION = '1.6';
+  const APP_VERSION = '1.7';
   const OZ = 31.1034768, P22 = 0.9166;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const T = {
-    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Schmuck nach Gramm oder Münzen nach Stück berechnen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm', hint: 'Alle Ankaufs- und Verkaufspreise sind unverbindliche Richtwerte. Die tatsächlichen Preise beim Händler können abweichen.' },
-    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Takıyı gram, altın parayı adet olarak hesaplayın.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram', hint: 'Tüm alış ve satış fiyatları bağlayıcı olmayan tahmini değerlerdir. Kuyumcudaki gerçek fiyatlar farklı olabilir.' }
+    de: { live: 'Live', offline: 'Offline', g24: '24 Karat · Has Altın · pro Gramm', buy: 'Ankauf · Alış', sell: 'Verkauf · Satış', karatT: 'Gold nach Karat', karatS: 'Preis pro Gramm', ayar: 'Karat', coin: 'Münze', coinS: '22 Karat · Preis pro Stück', share: 'Per WhatsApp teilen', reload: 'Aktualisieren', navP: 'Kurse', navC: 'Rechner', navS: 'Einstellungen', calcT: 'Was ist mein Gold wert?', calcS: 'Gold und Münzen in den Warenkorb legen und den Gesamtwert sehen.', type: 'Art', grams: 'Gewicht in Gramm', pieces: 'Stückzahl', youGet: 'Händler zahlt dir (Ankauf)', youPay: 'Du zahlst (Verkauf)', lang: 'Sprache', cur: 'Währung', gKarat: 'Gold nach Karat', gCum: 'Cumhuriyet-Münzen', gRes: 'Reşat-Münzen', stand: 'Stand', ons: 'Unze', since: 'seit letztem Abruf', hist: 'Verlauf', histWait: 'Verlauf wird gesammelt', loadErr: 'Kurs konnte nicht geladen werden. Neuer Versuch in einer Minute.', copied: 'Preise kopiert', karat: 'Karat', q: 'Viertel', h: 'Halb', f: 'Ganz', fine: 'g Feingold', note: 'Goldkurs: mehrere freie Quellen (Spotpreis) · Wechselkurse: EZB über frankfurter.dev · Münzgewichte sind Standardwerte · Alle Angaben ohne Gewähr, keine Anlageberatung.', src: 'Quelle', srcT: 'Kursquellen', srcS: 'Die App fragt mehrere Quellen ab und nimmt automatisch die beste. Fällt eine aus, springt die nächste ein. Preis pro Gramm 24 Karat (rein).', k_spot: 'Spotpreis, live', k_token: 'Gold-Token, Ersatz', k_daily: 'Tageskurs, Notfall', ok: 'erreichbar', used: 'wird genutzt', fail: 'nicht erreichbar', waiting: 'wird geprüft', stale: 'Achtung: Kurs ist älter als 15 Minuten', dailyWarn: 'Nur Tageskurs verfügbar, Live-Quellen nicht erreichbar', cmp: 'Mit Kitco vergleichen', srcCol: 'Gramm', hint: 'Alle Ankaufs- und Verkaufspreise sind unverbindliche Richtwerte. Die tatsächlichen Preise beim Händler können abweichen.', add: 'Hinzufügen', cartT: 'Warenkorb', cartEmpty: 'Noch leer. Wähle oben Gold oder Münzen aus und tippe auf „Hinzufügen“.', clear: 'Leeren', total: 'Gesamt', pieces2: 'Stück', fineTotal: 'g Feingold insgesamt', thisItem: 'Dieser Posten:', less: 'weniger', more: 'mehr', remove: 'entfernen', added: 'Hinzugefügt' },
+    tr: { live: 'Canlı', offline: 'Çevrimdışı', g24: '24 Ayar · Has Altın · gram', buy: 'Alış', sell: 'Satış', karatT: 'Ayar fiyatları', karatS: 'Gram fiyatı', ayar: 'Ayar', coin: 'Altın', coinS: '22 ayar · adet fiyatı', share: 'WhatsApp’ta paylaş', reload: 'Yenile', navP: 'Fiyatlar', navC: 'Hesapla', navS: 'Ayarlar', calcT: 'Altınım ne eder?', calcS: 'Altınları sepete ekleyin, toplam değeri görün.', type: 'Tür', grams: 'Ağırlık (gram)', pieces: 'Adet', youGet: 'Kuyumcu öder (alış)', youPay: 'Siz ödersiniz (satış)', lang: 'Dil', cur: 'Para birimi', gKarat: 'Ayar altın', gCum: 'Cumhuriyet altını', gRes: 'Reşat altını', stand: 'Güncelleme', ons: 'Ons', since: 'son güncellemeden beri', hist: 'Grafik', histWait: 'Grafik verisi toplanıyor', loadErr: 'Fiyat yüklenemedi. Bir dakika içinde tekrar denenecek.', copied: 'Fiyatlar kopyalandı', karat: 'Ayar', q: 'Çeyrek', h: 'Yarım', f: 'Tam', fine: 'g saf altın', note: 'Altın fiyatı: birden fazla ücretsiz kaynak (spot) · Döviz kurları: ECB / frankfurter.dev · Altın para ağırlıkları standart değerlerdir · Bilgi amaçlıdır, yatırım tavsiyesi değildir.', src: 'Kaynak', srcT: 'Fiyat kaynakları', srcS: 'Uygulama birden fazla kaynağı sorgular ve en iyisini otomatik seçer. Biri çalışmazsa diğeri devreye girer. 24 ayar (saf) gram fiyatı.', k_spot: 'Spot fiyat, canlı', k_token: 'Altın token, yedek', k_daily: 'Günlük kur, acil', ok: 'çalışıyor', used: 'kullanılıyor', fail: 'ulaşılamıyor', waiting: 'kontrol ediliyor', stale: 'Dikkat: fiyat 15 dakikadan eski', dailyWarn: 'Sadece günlük kur var, canlı kaynaklara ulaşılamıyor', cmp: 'Kitco ile karşılaştır', srcCol: 'Gram', hint: 'Tüm alış ve satış fiyatları bağlayıcı olmayan tahmini değerlerdir. Kuyumcudaki gerçek fiyatlar farklı olabilir.', add: 'Ekle', cartT: 'Sepet', cartEmpty: 'Sepet boş. Yukarıdan altın veya altın para seçip „Ekle“ye dokunun.', clear: 'Temizle', total: 'Toplam', pieces2: 'adet', fineTotal: 'g saf altın toplam', thisItem: 'Bu kalem:', less: 'azalt', more: 'artır', remove: 'sil', added: 'Eklendi' }
   };
 
   const KARAT = [
@@ -464,16 +493,75 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   }
   const sparkRO = new ResizeObserver(drawSpark); sparkRO.observe($('spark'));
 
+  // ---- Warenkorb ----
+  const ALLC = [...CUM, ...RES];
+  const itemInfo = id => {
+    const k = KARAT.find(x => x.id === id); if (k) return { k, fine: q => q * k.p, grp: 'karat', name: k.a + ' ' + t('karat'), unit: 'g', step: 1, icon: `<span class="k" style="background:${k.c}">${k.a}</span>` };
+    const c = ALLC.find(x => x.id === id); if (c) return { c, fine: q => q * c.w * P22, grp: CUM.includes(c) ? 'cum' : 'res', name: c.n, unit: t('pieces2'), step: 1, icon: coinSvg(c.r) };
+    return null;
+  };
+  S.cart = (read('cart') || []).filter(x => x && itemInfo(x.id) && x.q > 0);
+  const saveCart = () => store('cart', S.cart);
+  const qtyTxt = (inf, q) => inf.k ? q.toLocaleString(loc(), { maximumFractionDigits: 2 }) + ' g' : q + ' ' + inf.unit;
+  const readQ = () => Math.max(0, parseFloat(String($('cq').value).replace(',', '.')) || 0);
+
   function calc() {
-    const id = $('ck').value, k = KARAT.find(x => x.id === id), c = [...CUM, ...RES].find(x => x.id === id);
-    $('cqLbl').textContent = k ? t('grams') : t('pieces');
-    $('cq').step = k ? '0.1' : '1';
-    if (S.usd === null) return;
-    const q = Math.max(0, parseFloat(String($('cq').value).replace(',', '.')) || 0), g = gram();
-    const fine = k ? q * k.p : q * c.w * P22, grp = k ? 'karat' : CUM.includes(c) ? 'cum' : 'res';
-    const [b, s] = bs(fine * g, grp);
-    $('rb').textContent = fmt(b); $('rs').textContent = fmt(s);
-    $('worked').textContent = `${k ? q.toLocaleString(loc()) + ' g ' + k.a + ' ' + t('karat') : q.toLocaleString(loc()) + ' × ' + c.n} = ${fine.toLocaleString(loc(), { maximumFractionDigits: 3 })} ${t('fine')} × ${fmt(g)}`;
+    const inf = itemInfo($('ck').value);
+    $('cqLbl').textContent = inf.k ? t('grams') : t('pieces');
+    $('cq').step = inf.k ? '0.1' : '1';
+    const q = readQ();
+    $('add').disabled = !(q > 0);
+    if (S.usd !== null && q > 0) {
+      const [b, s] = bs(inf.fine(q) * gram(), inf.grp);
+      $('pv').innerHTML = `${esc(t('thisItem'))} <b>${esc(fmt(b))}</b> / <b>${esc(fmt(s))}</b>`;
+    } else $('pv').textContent = '';
+    renderCart();
+  }
+
+  function renderCart() {
+    const n = S.cart.length;
+    $('cnt').textContent = n ? n : ''; $('badge').textContent = n ? n : '';
+    $('cartAct').hidden = !n;
+    if (!n) { $('cart').innerHTML = `<li class="empty">${esc(t('cartEmpty'))}</li>`; $('rb').textContent = $('rs').textContent = fmt(0); $('worked').textContent = ''; return; }
+    const g = S.usd !== null ? gram() : null; let tb = 0, ts = 0, tf = 0;
+    $('cart').innerHTML = S.cart.map((it, i) => {
+      const inf = itemInfo(it.id), fine = inf.fine(it.q); tf += fine;
+      let pr = '';
+      if (g !== null) { const [b, s] = bs(fine * g, inf.grp); tb += b; ts += s; pr = `<b class="pb">${esc(fmt(b))}</b><b class="ps">${esc(fmt(s))}</b>`; }
+      return `<li><span class="ic">${inf.icon}</span><div class="nm"><b>${esc(inf.name)}</b><span>${esc(inf.k ? inf.k.d : inf.c.w.toLocaleString(loc()) + ' g')}</span></div>
+        <div class="ct"><button class="qb" data-a="dec" data-i="${i}" aria-label="${esc(t('less'))}">−</button><span class="qv">${esc(qtyTxt(inf, it.q))}</span><button class="qb" data-a="inc" data-i="${i}" aria-label="${esc(t('more'))}">+</button><button class="qb x" data-a="del" data-i="${i}" aria-label="${esc(t('remove'))}">×</button></div>
+        <div class="pr">${pr}</div></li>`;
+    }).join('');
+    if (g !== null) { $('rb').textContent = fmt(tb); $('rs').textContent = fmt(ts); }
+    $('worked').textContent = tf.toLocaleString(loc(), { maximumFractionDigits: 3 }) + ' ' + t('fineTotal');
+  }
+
+  function addItem() {
+    const id = $('ck').value, q = readQ(); if (!(q > 0)) return;
+    const ex = S.cart.find(x => x.id === id);
+    if (ex) ex.q = Math.round((ex.q + q) * 100) / 100; else S.cart.push({ id, q });
+    saveCart(); calc(); toast(t('added'));
+  }
+
+  $('cart').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const i = +b.dataset.i, it = S.cart[i]; if (!it) return;
+    if (b.dataset.a === 'inc') it.q = Math.round((it.q + 1) * 100) / 100;
+    else if (b.dataset.a === 'dec') { it.q = Math.round((it.q - 1) * 100) / 100; if (it.q <= 0) S.cart.splice(i, 1); }
+    else S.cart.splice(i, 1);
+    saveCart(); renderCart();
+  });
+
+  async function shareCart() {
+    if (S.usd === null || !S.cart.length) return;
+    const g = gram(); let tb = 0, ts = 0;
+    const L = [`*Al Altın – ${t('cartT')}* · ${new Date().toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}`, `(${t('buy')} / ${t('sell')})`, ''];
+    S.cart.forEach(it => { const inf = itemInfo(it.id), [b, s] = bs(inf.fine(it.q) * g, inf.grp); tb += b; ts += s; L.push(`${qtyTxt(inf, it.q)} ${inf.name}: ${fmt(b)} / ${fmt(s)}`); });
+    L.push('', `*${t('total')}: ${fmt(tb)} / ${fmt(ts)}*`, '', t('hint'));
+    const text = L.join('\n');
+    if (navigator.share) { try { await navigator.share({ title: 'Al Altın', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch (e) {}
+    const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(text); a.target = '_blank'; a.rel = 'noopener'; a.click();
   }
 
   function show(v) {
@@ -505,6 +593,10 @@ nav.tabs button[aria-current=page]{background:var(--gold);color:#1c1408}
   document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
   $('cq').addEventListener('input', calc);
   $('ck').addEventListener('change', () => { const k = KARAT.some(x => x.id === $('ck').value); $('cq').value = k ? 10 : 1; calc(); });
+  $('add').addEventListener('click', addItem);
+  $('cq').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+  $('cartShare').addEventListener('click', shareCart);
+  $('cartClear').addEventListener('click', () => { S.cart = []; saveCart(); calc(); });
   $('reload').addEventListener('click', load);
   $('share').addEventListener('click', share);
 
