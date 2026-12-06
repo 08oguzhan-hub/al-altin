@@ -93,6 +93,12 @@ a{color:var(--gold)}
       <div><label for="kb">Ankauf · Alış (minus € pro Gramm)</label><input id="kb" type="number" inputmode="decimal" min="0" step="0.5"></div>
       <div><label for="ks">Verkauf · Satış (%)</label><input id="ks" type="number" inputmode="decimal" step="0.5"></div>
     </div>
+    <h2 style="margin-top:16px">Silber</h2>
+    <p class="sub">Aktueller Silberkurs, 999 pro Gramm: <b id="agLive">lädt …</b>. Abweichung vom reinen Silberwert in Prozent.</p>
+    <div class="two">
+      <div><label for="sb">Ankauf · Alış (%)</label><input id="sb" type="number" inputmode="decimal" step="0.5"></div>
+      <div><label for="ss">Verkauf · Satış (%)</label><input id="ss" type="number" inputmode="decimal" step="0.5"></div>
+    </div>
   </section>
 
   <section class="card">
@@ -118,7 +124,8 @@ a{color:var(--gold)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const eur = v => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
   const num = id => parseFloat(String($(id).value).replace(',', '.'));
-  const S = { gram: null, sha: null, cfg: null };
+  const S = { gram: null, ag: null, sha: null, cfg: null };
+  const SILVER = [['999', 0.999], ['925', 0.925], ['900', 0.9], ['800', 0.8]];
   let token = ''; try { token = localStorage.getItem('al-admin-token') || ''; } catch (e) {}
   $('tok').value = token;
 
@@ -142,6 +149,11 @@ a{color:var(--gold)}
     let eurRate = null;
     try { eurRate = +(await getJSON('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR')).rates.EUR; }
     catch (e) { try { eurRate = +(await getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')).usd.eur; } catch (e2) {} }
+    let ag = null;
+    for (const f of [async () => +(await getJSON('https://api.gold-api.com/price/XAG')).price, async () => { const a = (await getJSON('https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAG/USD'))[0].spreadProfilePrices[0]; return (+a.bid + +a.ask) / 2; }, async () => +(await getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xag.json')).xag.usd]) {
+      try { const p = await f(); if (p > 5 && p < 1000) { ag = p; break; } } catch (e) {}
+    }
+    if (ag && eurRate) { S.ag = ag * eurRate / OZ; $('agLive').textContent = eur(S.ag * 0.999); } else $('agLive').textContent = 'nicht verfügbar';
     if (usd && eurRate) { S.gram = usd * eurRate / OZ; $('live').textContent = eur(S.gram); $('srcName').textContent = 'Quelle ' + src; }
     else { $('live').textContent = 'nicht verfügbar'; $('srcName').textContent = ''; }
     preview();
@@ -155,6 +167,7 @@ a{color:var(--gold)}
     const c = S.cfg || {};
     $('cb').value = c.ceyrek?.ankauf ?? 170; $('cs').value = c.ceyrek?.verkauf ?? 195;
     $('kb').value = c.karat?.ankaufMinus ?? 5; $('ks').value = c.karat?.verkauf ?? 4;
+    $('sb').value = c.silber?.ankauf ?? -10; $('ss').value = c.silber?.verkauf ?? 10;
     $('lastChange').textContent = c.geaendert ? 'Zuletzt geändert: ' + new Date(c.geaendert).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     preview();
   }
@@ -171,6 +184,11 @@ a{color:var(--gold)}
     COINS.forEach(([n, w]) => { const v = w * P22 * g; out.push(`<tr><td>${esc(n)}</td><td class="b">${isFinite(m.b) ? eur(v * (1 + m.b / 100)) : '–'}</td><td class="s">${isFinite(m.s) ? eur(v * (1 + m.s / 100)) : '–'}</td></tr>`); });
     out.push('<tr class="sep"><td colspan="3">Karat (pro Gramm)</td></tr>');
     KARAT.forEach(([a, p]) => { const v = p * g; out.push(`<tr><td>${a} Karat</td><td class="b">${eur(Math.max(0, v - kb))}</td><td class="s">${eur(v * (1 + ks / 100))}</td></tr>`); });
+    if (S.ag) {
+      const sb = num('sb') || 0, ss = num('ss') || 0;
+      out.push('<tr class="sep"><td colspan="3">Silber (pro Gramm)</td></tr>');
+      SILVER.forEach(([a, p]) => { const v = p * S.ag; out.push(`<tr><td>Silber ${a}</td><td class="b">${eur(v * (1 + sb / 100))}</td><td class="s">${eur(v * (1 + ss / 100))}</td></tr>`); });
+    }
     $('prev').innerHTML = out.join('');
   }
 
@@ -194,18 +212,18 @@ a{color:var(--gold)}
     try { localStorage.removeItem('al-admin-token'); } catch (e) {}
     $('tokMsg').className = 'msg'; $('tokMsg').textContent = 'Schlüssel gelöscht.';
   });
-  ['cb', 'cs', 'kb', 'ks'].forEach(id => $(id).addEventListener('input', preview));
+  ['cb', 'cs', 'kb', 'ks', 'sb', 'ss'].forEach(id => $(id).addEventListener('input', preview));
 
   $('save').addEventListener('click', async () => {
     const msg = $('saveMsg');
-    const cb = num('cb'), cs = num('cs'), kb = num('kb'), ks = num('ks');
+    const cb = num('cb'), cs = num('cs'), kb = num('kb'), ks = num('ks'), sb = num('sb'), ss = num('ss');
     if (!token) { msg.className = 'msg bad'; msg.textContent = 'Bitte zuerst unter 1. den Schlüssel eintragen.'; return; }
     if (!S.gram) { msg.className = 'msg bad'; msg.textContent = 'Kein aktueller Goldkurs. Bitte später erneut versuchen.'; return; }
-    if (!(cb > 0) || !(cs > 0) || cb > cs || !(kb >= 0) || !isFinite(ks)) { msg.className = 'msg bad'; msg.textContent = 'Bitte gültige Werte eingeben (Ankauf kleiner als Verkauf).'; return; }
+    if (!(cb > 0) || !(cs > 0) || cb > cs || !(kb >= 0) || !isFinite(ks) || !isFinite(sb) || !isFinite(ss)) { msg.className = 'msg bad'; msg.textContent = 'Bitte gültige Werte eingeben (Ankauf kleiner als Verkauf).'; return; }
     $('save').disabled = true; msg.className = 'msg'; msg.textContent = 'Speichere …';
     const now = new Date(), d = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const m = margins();
-    const cfg = { hinweis: 'Preis-Einstellungen für Al Altın. Wird über admin.html geändert.', ceyrek: { ankauf: cb, verkauf: cs }, stichtag: d, karat: { ankaufMinus: kb, verkauf: ks }, margins: { cum: m, res: m }, kursBeimSpeichern: +S.gram.toFixed(4), geaendert: now.toISOString() };
+    const cfg = { hinweis: 'Preis-Einstellungen für Al Altın. Wird über admin.html geändert.', ceyrek: { ankauf: cb, verkauf: cs }, stichtag: d, karat: { ankaufMinus: kb, verkauf: ks }, silber: { ankauf: sb, verkauf: ss }, margins: { cum: m, res: m }, kursBeimSpeichern: +S.gram.toFixed(4), geaendert: now.toISOString() };
     try {
       if (!S.sha) { try { S.sha = (await gh(API + '?ref=main')).sha; } catch (e) { if (e.status !== 404) throw e; } }
       const body = { message: `Preise geändert: Çeyrek ${cb} € / ${cs} €`, content: b64enc(JSON.stringify(cfg, null, 2) + '\n'), branch: 'main', ...(S.sha ? { sha: S.sha } : {}) };

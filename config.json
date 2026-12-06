@@ -10,5 +10,9 @@
     "verkauf": 4
   },
   "margins": null,
-  "geaendert": "2026-12-06"
+  "geaendert": "2026-12-06",
+  "silber": {
+    "ankauf": -10,
+    "verkauf": 10
+  }
 }
