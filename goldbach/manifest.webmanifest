@@ -3,6 +3,7 @@
   "short_name": "Goldbach",
   "description": "Angebote, Speisekarten, Preise und Bestellung am Tisch für alle Geschäfte am Goldbach Areal.",
   "lang": "de",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

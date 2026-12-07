@@ -72,5 +72,29 @@ window.GB = (() => {
     return show;
   }
 
-  return { $, esc, eur, store, read, today, rid, S, brand, ntfy, chan, loadData, saveData, checkToken, secret, setSecret, sign, fillShops, tabs };
+
+  // „App installieren“: Android/Chrome/Edge zeigen den echten Dialog, iPhone/iPad bekommen eine Anleitung.
+  let installEv = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+  function install(btn, name) {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!btn || standalone) return;
+    btn.hidden = false;
+    addEventListener('appinstalled', () => { btn.hidden = true; });
+    btn.addEventListener('click', async () => {
+      if (installEv) { installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; return; }
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const d = document.createElement('div'); d.className = 'sheet';
+      d.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true" aria-label="App installieren"><h3>„${esc(name)}“ als App</h3>
+        ${ios ? `<ol><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Unten auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>„Zum Home-Bildschirm“</b> wählen und „Hinzufügen“ tippen.</li></ol>`
+        : `<ol><li><b>Android:</b> oben rechts im Chrome-Menü <b>⋮</b> auf <b>„App installieren“</b> bzw. „Zum Startbildschirm hinzufügen“ tippen.</li><li><b>Computer:</b> in Chrome oder Edge rechts in der Adressleiste auf das <b>Installieren-Symbol</b> klicken.</li></ol>`}
+        <p class="muted">Danach liegt das Symbol auf dem Startbildschirm und öffnet die Seite mit einem Tipp, ohne Browserleiste.</p>
+        <button class="btn gold" type="button">Verstanden</button></div>`;
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('button')) d.remove(); });
+      document.body.appendChild(d);
+    });
+  }
+
+  return { install, $, esc, eur, store, read, today, rid, S, brand, ntfy, chan, loadData, saveData, checkToken, secret, setSecret, sign, fillShops, tabs };
 })();
