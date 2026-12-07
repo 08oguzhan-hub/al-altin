@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14110d">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Goldbach">
@@ -17,7 +17,7 @@
 <style>
 /* VOICE  freundlicher Wegweiser über das Goldbach Areal: was gibt es heute, was kostet es
    IDEA   ein Marktplatz in der Hosentasche: jede Marke hat ihr eigenes Feld in ihrer Farbe
-   COLOUR Creme #f6f1e8, Tinte #1d1a16, Gold #b8862b; jede Marke bringt ihre eigene Farbe mit
+   COLOUR Schwarz #0a0808, Rot #c8102e (Flächen, Knöpfe), Gold #e0b453 (Schriften, Preise)
    TYPE   Fraunces (Titel) + Inter (Text, Preise)
    LAYOUT Kopfzeile, eine Spalte bis 760px, Menü unten wie in einer App */
 :root{--bg:#f6f1e8;--ink:#1d1a16;--mute:#6f675c;--panel:#fffdf9;--line:#e6ddcf;--gold:#b8862b;--goldink:#fff;--ok:#2e7d32;--bad:#b3261e;--brand:#b8862b;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -155,6 +155,61 @@ label.lb{display:block;font-weight:600;margin:16px 0 6px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{margin-top:30px;font-size:12.5px;color:var(--mute);text-align:center}
 .demo{font-size:12.5px;color:#8a6414;background:#fbf3e2;border:1px dashed #e0c58a;border-radius:12px;padding:8px 12px;margin-top:10px;text-align:center}
+
+/* ROT · SCHWARZ · GOLD: Schwarzer Grund, rote Flächen und Knöpfe, goldene Schriften */
+:root{--bg:#0a0808;--ink:#f4ead6;--mute:#a8998a;--panel:#151010;--line:#33241f;--gold:#e0b453;--gold2:#f6d98c;--red:#c8102e;--redl:#ff5a6e;--brand:#c8102e;--ok:#46c46f;--bad:#ff4d5e}
+body{background:radial-gradient(80% 40% at 100% -5%,#4a0812 0%,transparent 60%) no-repeat,radial-gradient(60% 30% at 0% 0%,#2b1d08 0%,transparent 55%) no-repeat,var(--bg)}
+h1,h2,h3{color:var(--gold)}
+.hello h2,.sec h2,.bhead h2,.top h1{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#b8862b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{background:#000;border-bottom:1px solid #c8102e66}
+.top h1 span{color:var(--redl);-webkit-text-fill-color:var(--redl)}
+.top small{color:#c9b48a}
+.seg{background:#ffffff10;border:1px solid #e0b45333}
+.seg button{color:var(--gold)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#000}
+.sec a{color:var(--gold)}
+.tile{background:linear-gradient(150deg,#9b1124 0%,#4a0912 60%,#170507 100%);border:1px solid #e0b45355;box-shadow:0 12px 26px -16px #c8102e}
+.tile::after{background:#e0b4531a}
+.tile b{color:var(--gold2)}
+.tile small{color:#e8d6b0}
+.tile .tag{background:var(--gold);color:#000}
+.offer{border-left-color:var(--red);color:var(--ink)}
+.offer .who{color:var(--redl)}
+.price b,.item .p,.sum span:last-child,.cartbar b{color:var(--gold)}
+.news .ic{background:#2a0b10;border:1px solid #c8102e55}
+.news .meta{color:var(--redl)}
+.bhead{background:linear-gradient(135deg,#a3122a 0%,#5a0a15 55%,#140406 100%);border-bottom:2px solid var(--gold)}
+.bhead::after{background:#e0b4531a}
+.bhead p{color:#ecd9b4;opacity:1}
+.bhead .back{background:#0006;color:var(--gold)}
+.follow{border-color:#e0b45399;color:var(--gold);background:#0004}
+.follow[aria-pressed=true]{background:var(--gold);color:#000}
+.btabs{background:var(--bg)}
+.btabs button{color:var(--ink)}
+.btabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.note{background:#1c1411;border-color:#4d3a1d;color:var(--ink)}
+.note.ok,.tbl{background:#0f1f15;border-color:#245a39;color:var(--ink)}
+.kat{color:var(--gold)}
+.qty button.minus{background:#ffffff14;color:var(--ink)}
+.btn{background:var(--panel);color:var(--ink)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.cartbar{background:#000;border:1px solid #e0b45366}
+.cartbar span.go{background:var(--red)}
+.sum{border-top-color:var(--gold)}
+textarea{background:#0f0b0b;border-color:var(--line)}
+.st{background:#222;color:#ccc}
+.st.gesendet{background:#2b2110;color:var(--gold)}
+.st.angenommen{background:#0f1d30;color:#6fa8ff}
+.st.fertig{background:#0f1f15;color:var(--ok)}
+.st.abgelehnt{background:#2b0b10;color:var(--bad)}
+.tog{background:#3a2e28}
+.tabs{background:#050404f2;border-top-color:#c8102e55}
+.tabs button[aria-current=page]{color:var(--gold)}
+.tabs button[aria-current=page] svg{color:var(--red)}
+.toast{background:#000;color:var(--gold);border:1px solid #e0b45366}
+.demo{color:var(--gold);background:#1c1411;border-color:#6b5326}
+.empty h3{color:var(--gold)!important}
+.item .t b,.offer h3,.news h3{color:#efcb78}
 </style>
 </head>
 <body>
@@ -302,7 +357,6 @@ label.lb{display:block;font-weight:600;margin:16px 0 6px}
   function renderBrand(id, tab) {
     const m = brand(id), v = $('v-brand');
     if (!m) { location.hash = '#/marken'; return; }
-    document.documentElement.style.setProperty('--brand', m.farbe);
     const tabs = [];
     if (m.goldpreise) tabs.push(['karte', t('gold')]);
     else if ((m.karte || []).length) tabs.push(['karte', m.kartenTitel || t('menu')]);
@@ -355,7 +409,6 @@ label.lb{display:block;font-weight:600;margin:16px 0 6px}
       return;
     }
     const m = brand(session.m);
-    document.documentElement.style.setProperty('--brand', m.farbe);
     const rows = Object.entries(cart).filter(([id, n]) => n > 0 && findItem(m, id));
     v.innerHTML = tableBanner() + `<div class="sec" style="margin-top:4px"><h2>${esc(t('cartT'))}</h2><a href="#/marke/${esc(m.id)}/karte">${esc(m.kartenTitel || t('menu'))} ›</a></div>` +
       (rows.length ? `<div class="items">${rows.map(([id, n]) => { const it = findItem(m, id); return `<div class="item"><div class="t"><b>${esc(it.name)}</b><small>${eur(it.preis)}</small></div><div class="qty"><button class="minus" data-dec="${esc(id)}" aria-label="−">−</button><span>${n}</span><button data-inc="${esc(id)}" aria-label="+">+</button></div><span class="p" style="min-width:74px;text-align:right">${eur(it.preis * n)}</span></div>`; }).join('')}<div class="sum"><span>${esc(t('total'))}</span><span>${eur(cartTotal(m))}</span></div></div>
@@ -395,7 +448,6 @@ label.lb{display:block;font-weight:600;margin:16px 0 6px}
     document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== view);
     const nav = { 'v-start': '#/', 'v-brands': '#/marken', 'v-brand': '#/marken', 'v-cart': '#/bestellung', 'v-set': '#/mitteilungen' }[view];
     document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.go === nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    if (view !== 'v-brand' && view !== 'v-cart') document.documentElement.style.setProperty('--brand', '#b8862b');
     if (view === 'v-start') renderStart();
     else if (view === 'v-brands') renderBrands();
     else if (view === 'v-brand') renderBrand(r[1], r[2]);
